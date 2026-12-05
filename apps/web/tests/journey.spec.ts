@@ -54,8 +54,13 @@ test('a customer is billed for their worksheet, paid, and exported', async ({ pa
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page).not.toHaveURL(/\/worksheet\/1\/0\/?$/);
 
-    // 3. Billed on a new invoice from the customer's worksheets
+    // 3. Billed on a new invoice from the customer's worksheets. The invoice list is opened first
+    // and left, so the app has it read already (issue 57: it then missed the new invoice)
     await page.goto(`/worksheets/1/${customerId}/1/`);
+    await page.getByTestId('main-link-invoices').click();
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(new RegExp(`/worksheets/1/${customerId}/1/`));
     await page
         .getByRole('row', { name: new RegExp(productName) })
         .getByRole('checkbox')
@@ -71,6 +76,10 @@ test('a customer is billed for their worksheet, paid, and exported', async ({ pa
     const { success, lastId: invoiceId } = await (await created).json();
 
     expect(success).toBe(true);
+
+    // In the invoice list without a reload
+    await page.getByTestId('main-link-invoices').click();
+    await expect(page.getByRole('row', { name: new RegExp(customerName) })).toBeVisible();
 
     // 4. The invoice: 1.5 x 33.33 = 49.995 is 50.00, and the totals add up
     await page.goto(`/invoice/1/${invoiceId}/`);
