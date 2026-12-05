@@ -75,6 +75,23 @@ const Navigation = () => {
         }, [])
     );
 
+    // Closed on a phone by a link in it, the profile, Back or the toggle: the focus was in the menu,
+    // now out of sight and inert, so it goes to the toggle, which opens it again (as Escape does);
+    // not taken from where it is when it is somewhere on the page
+    const wasOpen = useRef(false);
+
+    useEffect(() => {
+        if (wasOpen.current && !drawerOpen && !wide) {
+            const focused = document.activeElement;
+
+            if (!focused || focused === document.body || navRef.current?.contains(focused)) {
+                toggleRef.current?.focus();
+            }
+        }
+
+        wasOpen.current = drawerOpen;
+    }, [drawerOpen, wide]);
+
     // Open, the menu is all there is: the page under it (the menu's siblings in #root) neither
     // scrolls with a swipe nor takes the focus from Tab, and screen readers skip it
     useEffect(() => {

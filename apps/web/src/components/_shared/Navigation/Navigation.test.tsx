@@ -130,6 +130,20 @@ describe('Navigation on a phone', () => {
         expect(menu()).toHaveAttribute('inert');
     });
 
+    // Copilot review of PR 50: a link chosen with the keyboard left the focus on it, out of sight
+    it.each([
+        ['another page', 'main-link-products'],
+        ['the page already open', 'main-link-customers'],
+    ])('gives the focus back to the toggle after a link to %s', (_, link) => {
+        phone();
+        fireEvent.click(openMenu());
+        screen.getByTestId(link).focus();
+
+        fireEvent.click(screen.getByTestId(link));
+
+        expect(openMenu()).toHaveFocus();
+    });
+
     // Review of PR 50: Back left the menu open over the new page, which Tab could reach
     it('closes on any page change, Back too, and the page is reachable again', () => {
         asPhone();
