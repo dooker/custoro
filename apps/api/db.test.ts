@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const createPool = vi.fn(() => ({}));
 
@@ -6,7 +6,12 @@ vi.mock("mysql2/promise", () => ({ default: { createPool } }));
 
 const { getPool } = await import("./db");
 
+afterEach(() => {
+    vi.unstubAllEnvs();
+});
+
 beforeEach(() => {
+    vi.stubEnv("DB_SSL", undefined);
     vi.spyOn(console, "log").mockImplementation(() => undefined);
 });
 
@@ -21,23 +26,14 @@ describe("getPool", () => {
             waitForConnections: true,
             connectionLimit: 10,
             connectTimeout: 10000,
-            enableKeepAlive: true
+            enableKeepAlive: true,
+            // DB_SSL=off by default (a private Docker network): the server's key may be fetched
+            allowPublicKeyRetrieval: true
         });
+        expect(options.ssl).toBeUndefined();
         // 0 would let any number of requests wait
         expect(options.queueLimit).toBeGreaterThan(0);
         expect(options.queueLimit).toBeLessThan(Infinity);
-    });
-
-    // mysql2 3.26: without TLS, MySQL 8.4's first login needs its key fetched, now refused unless
-    // asked; the default DB_SSL=off (a private Docker network) asks
-    it("may fetch the server's key over the plain connection of DB_SSL=off", () => {
-        delete process.env.DB_SSL;
-        getPool("keys");
-
-        const [options] = createPool.mock.calls.at(-1) as unknown as [Record<string, unknown>];
-
-        expect(options.allowPublicKeyRetrieval).toBe(true);
-        expect(options.ssl).toBeUndefined();
     });
 
     it("opens one pool per database", () => {
