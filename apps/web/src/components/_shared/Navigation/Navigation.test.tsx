@@ -49,13 +49,13 @@ const ListHistory = () => {
 };
 const menu = () => document.getElementById('main-menu') as HTMLElement;
 
-describe('Navigation on a phone', () => {
-    // On every path, as in the app: the menu stays while the page under it changes
-    const phone = () => {
-        asPhone();
-        renderScreen(<Navigation />, { path: '/customers/1/', route: '*' });
-    };
+// On every path, as in the app: the menu stays while the page under it changes
+const phone = () => {
+    asPhone();
+    renderScreen(<Navigation />, { path: '/customers/1/', route: '*' });
+};
 
+describe('Navigation on a phone', () => {
     it('starts closed, out of reach of Tab and screen readers', () => {
         phone();
 
@@ -227,6 +227,70 @@ describe('Navigation on a phone', () => {
 
         expect(openMenu()).toHaveAttribute('aria-expanded', 'false');
         expect(document.body.style.overflow).toBe('');
+    });
+});
+
+// Copilot review of PR 50 (needs a closer look): a resize past the breakpoint hid the focused
+// link or toggle, and the focus was nowhere
+describe('Navigation when the screen turns', () => {
+    it('gives the focus to the toggle when the sidebar becomes the phone menu', () => {
+        renderScreen(<Navigation />, { path: '/customers/1/', route: '*' });
+        screen.getByTestId('main-link-products').focus();
+
+        setWidth(375);
+
+        expect(openMenu()).toHaveFocus();
+    });
+
+    it('gives the focus to the link of the page open when the toggle is hidden', () => {
+        phone();
+        openMenu().focus();
+        // The stylesheet hides it from 900 px; jsdom has none
+        openMenu().style.display = 'none';
+
+        setWidth(1024);
+
+        expect(screen.getByTestId('main-link-customers')).toHaveFocus();
+    });
+
+    // Copilot review of PR 73: the open menu's link stays where it was as the sidebar, and the
+    // focus was taken from it
+    it('leaves the focus on a menu link that is still there', () => {
+        phone();
+        fireEvent.click(openMenu());
+        screen.getByTestId('main-link-products').focus();
+
+        setWidth(1024);
+
+        expect(screen.getByTestId('main-link-products')).toHaveFocus();
+    });
+
+    it('leaves the focus alone after a tap on the page’s background', () => {
+        renderScreen(<Navigation />, { path: '/customers/1/', route: '*' });
+        const link = screen.getByTestId('main-link-products');
+
+        link.focus();
+        fireEvent.pointerDown(document.body);
+        link.blur();
+
+        setWidth(375);
+
+        expect(document.body).toHaveFocus();
+    });
+
+    it('leaves the focus where it is when it was on the page', () => {
+        renderScreen(
+            <>
+                <Navigation />
+                <button type="button">Save</button>
+            </>,
+            { path: '/customers/1/', route: '*' }
+        );
+        screen.getByRole('button', { name: 'Save' }).focus();
+
+        setWidth(375);
+
+        expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus();
     });
 });
 

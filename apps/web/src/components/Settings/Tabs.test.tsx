@@ -99,3 +99,32 @@ describe('Settings sections on a phone', () => {
         expect(current()).not.toHaveFocus();
     });
 });
+
+// Copilot review of PR 50 (needs a closer look): the focused tab or section button went away with
+// its layout when the screen turned
+describe('Settings sections when the screen turns', () => {
+    it('gives the focus to the section button when the tabs become the list', () => {
+        renderScreen(<Tabs doSave={vi.fn()} activeTab="pdf" setActiveTab={vi.fn()} />, {
+            path: '/settings/pdf/',
+            route: '*',
+        });
+        screen.getAllByRole('button')[3].focus();
+
+        setWidth(375);
+
+        expect(current()).toHaveFocus();
+    });
+
+    it('gives the focus to the open section’s tab when the list becomes tabs', () => {
+        asPhone();
+        renderScreen(<Tabs doSave={vi.fn()} activeTab="pdf" setActiveTab={vi.fn()} />, {
+            path: '/settings/pdf/',
+            route: '*',
+        });
+        current().focus();
+
+        setWidth(1024);
+
+        expect(screen.getByRole('button', { name: 'Pdf settings' })).toHaveFocus();
+    });
+});

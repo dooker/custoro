@@ -5,6 +5,22 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 ## Unreleased
 
+## 5.4.1 - 2026-12-05
+
+### Fixed
+
+- **The keyboard focus stays when the screen turns**: a tablet rotated or a window resized past
+  900 px with the focus in the menu or on the settings' sections lost it (the focused button went
+  with its layout). Now it moves to the menu button of the phone's menu, or to the sidebar's link
+  to the page open, and to the settings' section button or the open section's tab. Screen readers
+  also hear which menu link is the page open
+
+### Changed
+
+- **Dependencies: patch updates** of the web app (Sentry 11.21, ESLint 10.16, globals 17.15,
+  @eslint-react 5.30.7) and of cross-spawn and minimatch in both apps' tools. Nothing changes for
+  users
+
 ## 5.4.0 - 2026-12-05
 
 ### Added

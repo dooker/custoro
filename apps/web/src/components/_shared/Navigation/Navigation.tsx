@@ -4,6 +4,7 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 import LanguageSelector from './LanguageSelector';
 import { useAuth } from '../../../contexts/Auth';
 import { useEscape } from '../../../hooks/useEscape';
+import { useFocusOnLayoutChange } from '../../../hooks/useFocusOnLayoutChange';
 import { useImage } from '../../../hooks/useImage';
 import { NavItem } from './NavItem';
 import Button from '../Form/Button';
@@ -65,6 +66,19 @@ const Navigation = () => {
     const navRef = useRef<HTMLElement>(null);
     const toggleRef = useRef<HTMLButtonElement>(null);
     const close = useCallback(() => setOpen(false), []);
+
+    // Turned past the breakpoint with the focus in the menu: the sidebar's link to this page (the
+    // toggle is hidden there), or the toggle of the phone's menu, which is closed and inert
+    useFocusOnLayoutChange({
+        matches: wide,
+        inside: (focused) => !!navRef.current?.contains(focused),
+        target: () =>
+            wide
+                ? (navRef.current?.querySelector<HTMLElement>(
+                      '#main-menu a[aria-current="page"]'
+                  ) ?? navRef.current?.querySelector<HTMLElement>('#main-menu a'))
+                : toggleRef.current,
+    });
 
     // Escape closes it and gives the focus back to the toggle, which opened it
     useEscape(
