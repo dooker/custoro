@@ -12,6 +12,8 @@ export const debounceTimer = 350;
 // Mobile first: the phone's layout is the default, and from this width up (mixins.sass
 // for-tablet-landscape-up) the menu is a sidebar instead of a drawer
 export const wideScreen = '(min-width: 900px)';
+// From tablet portrait (mixins.sass for-tablet-portrait-up): the list's full pager
+export const tabletPortrait = '(min-width: 600px)';
 
 // Rows in a small list on Home or a customer's page (a full-page list fits its rows to the
 // screen, see useFitRows)

@@ -9,14 +9,18 @@ import { worksheetCustomerColumns, worksheetCustomerHref } from '../Worksheets/W
 import type { InvoiceWithCustomerIF, ProductIF, WorksheetIF } from '../../types';
 import type { CustomerIF } from '../../types/customer';
 import { PATHS, RESOURCE } from '../../variables';
-import WorksheetIcon from '../_shared/Icons/Worksheet';
-import InvoiceIcon from '../_shared/Icons/Invoice';
-import ProductIcon from '../_shared/Icons/Product';
-import CustomerIcon from '../_shared/Icons/Customer';
+import { menuItems } from '../_shared/Navigation/Navigation';
 import styles from './Home.module.sass';
 
 // The newest first; worksheets and invoices are listed newest first anyway
 const newestFirst = { order: 'id', direction: 'DESC' };
+
+// A small list's title links to the whole list, with the list's icon: both the menu's
+const fromMenu = (resource: string) => {
+    const { link, Icon } = menuItems.find(({ selector }) => selector === resource) ?? {};
+
+    return { href: link, icon: Icon };
+};
 
 // The dashboard: the latest of each list. It has its own title and no buttons: the small lists
 // never change the header (they did, and the last one to load won).
@@ -34,8 +38,7 @@ const Home = () => {
                     resource={RESOURCE.PRODUCTS}
                     path={PATHS.PRODUCTS}
                     title="products.plural"
-                    href={`${PATHS.PRODUCTS}1/`}
-                    icon={ProductIcon}
+                    {...fromMenu(RESOURCE.PRODUCTS)}
                     columns={productColumns(!!Number(user?.discount))}
                     rowHref={(row) => productHref(row)}
                     params={newestFirst}
@@ -44,8 +47,7 @@ const Home = () => {
                     resource={RESOURCE.CUSTOMERS}
                     path={PATHS.CUSTOMERS}
                     title="customers.plural"
-                    href={`${PATHS.CUSTOMERS}1/`}
-                    icon={CustomerIcon}
+                    {...fromMenu(RESOURCE.CUSTOMERS)}
                     columns={customerColumns}
                     rowHref={(row) => customerHref(row)}
                     params={newestFirst}
@@ -54,8 +56,7 @@ const Home = () => {
                     resource={RESOURCE.WORKSHEETS}
                     path={PATHS.WORKSHEETS}
                     title="worksheets.plural"
-                    href={`${PATHS.WORKSHEETS}1/`}
-                    icon={WorksheetIcon}
+                    {...fromMenu(RESOURCE.WORKSHEETS)}
                     columns={worksheetCustomerColumns}
                     rowHref={(row) => worksheetCustomerHref(row)}
                 />
@@ -63,8 +64,7 @@ const Home = () => {
                     resource={RESOURCE.INVOICES}
                     path={PATHS.INVOICES}
                     title="invoices.plural"
-                    href={`${PATHS.INVOICES}1/`}
-                    icon={InvoiceIcon}
+                    {...fromMenu(RESOURCE.INVOICES)}
                     columns={invoiceColumns()}
                     rowHref={(row) => invoiceHref(row)}
                 />
