@@ -11,8 +11,8 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 - **Custoro on a phone**: the layout is now built for a phone first. Every page fits the screen
   without scrolling sideways; on a phone the menu opens over the whole screen from the button in
-  the header's corner (three lines that turn into an X), and closes with it, Escape or any page
-  opened from it. While it is open, Tab and screen readers stay in the menu (the page under it is
+  the header's corner (three lines that turn into an X), and closes with it, Escape, Back or any
+  page opened from it. While it is open, Tab and screen readers stay in the menu (the page under it is
   out of their reach), and Escape gives the focus back to the button. From 900 px (a tablet on its
   side, a laptop) the menu is the sidebar, as before
 
@@ -25,9 +25,8 @@ version number, kept in each app's `package.json`. The web app shows this file o
 - **Buttons on a phone** are the whole width, one on top of the other: a page's buttons under its
   title (the header then scrolls away with the page), the invoice's Mark as paid, PDF and Send
   email, and Yes and No when deleting. From 600 px they are a row again
-- **Forms on a phone**: fields one under the other, the settings tabs wrap onto more rows, and
-  the invoice's payment and invoice type stack. The invoice's lines scroll sideways in their own
-  box when the discount columns do not fit
+- **Forms on a phone**: fields one under the other, and the invoice's payment and invoice type
+  stack. The invoice's lines scroll sideways in their own box when the discount columns do not fit
 - **Home on a phone**: the four small lists one under the other, each as high as its rows, with
   the menu's icon; on every screen a small list's title opens the whole list, and the lists come
   in the menu's order (products, customers, worksheets, invoices)
