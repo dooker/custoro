@@ -5,6 +5,18 @@
     width: 100%
     border-spacing: 0
 
+    // A first column a phone leaves out (wideOnly) takes the left gutter with it: the first column
+    // it shows gets it instead (a customer's worksheets start with their hidden code)
+    @include mixins.for-phone-only
+        .wide-only:first-child + *
+            padding-left: variables.$grid-gutter
+
+        .wide-only:first-child + .link
+            padding-left: 0
+
+            > a
+                padding-left: variables.$grid-gutter
+
     th,
     td
         color: variables.$black
