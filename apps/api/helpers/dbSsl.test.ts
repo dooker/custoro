@@ -2,7 +2,7 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { getDbSsl } from "../config/dbSsl";
+import { getDbSsl, getDbTransport } from "../config/dbSsl";
 
 const saved = { ...process.env };
 
@@ -70,5 +70,25 @@ describe("getDbSsl", () => {
         process.env.DB_SSL = mode;
 
         expect(() => getDbSsl("off")).toThrow(/DB_SSL must be/);
+    });
+});
+
+// mysql2 3.26 no longer fetches MySQL 8.4's RSA key over a plain connection (the first login after
+// the server starts needs it for caching_sha2_password), so every query failed with
+// PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED. DB_SSL=off already says the network is trusted: there it may
+
+describe("getDbTransport", () => {
+    it("lets mysql2 fetch the server's key where DB_SSL=off trusts the network", () => {
+        process.env.DB_SSL = "off";
+
+        expect(getDbTransport("verify")).toEqual({ allowPublicKeyRetrieval: true });
+    });
+
+    it("keeps TLS strict and never fetches the key over it", () => {
+        process.env.DB_SSL = "verify";
+
+        expect(getDbTransport("off")).toEqual({
+            ssl: { rejectUnauthorized: true, verifyIdentity: true }
+        });
     });
 });

@@ -28,6 +28,18 @@ describe("getPool", () => {
         expect(options.queueLimit).toBeLessThan(Infinity);
     });
 
+    // mysql2 3.26: without TLS, MySQL 8.4's first login needs its key fetched, now refused unless
+    // asked; the default DB_SSL=off (a private Docker network) asks
+    it("may fetch the server's key over the plain connection of DB_SSL=off", () => {
+        delete process.env.DB_SSL;
+        getPool("keys");
+
+        const [options] = createPool.mock.calls.at(-1) as unknown as [Record<string, unknown>];
+
+        expect(options.allowPublicKeyRetrieval).toBe(true);
+        expect(options.ssl).toBeUndefined();
+    });
+
     it("opens one pool per database", () => {
         const first = getPool("one");
 
