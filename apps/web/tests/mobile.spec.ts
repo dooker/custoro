@@ -296,15 +296,36 @@ test.describe('on a phone', () => {
         await expect(menu(page)).toBeHidden();
         await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
 
-        // Open, Tab stays in the menu: the page under it is out of reach (Copilot, PR 50)
+        // Open, Tab stays in the menu: the page under it is out of reach (Copilot, PR 50). Its
+        // header, not the first element after the menu (the background logo)
         await toggle(page).click();
         await expect(menu(page)).toBeVisible();
-        await expect(page.locator('#root > :not(nav)').first()).toHaveAttribute('inert', '');
+        await expect(page.locator('#root > header')).toHaveAttribute('inert', '');
+
+        for (let tab = 0; tab < 25; tab++) {
+            await page.keyboard.press('Tab');
+            expect(
+                await page.evaluate(
+                    () =>
+                        !!document.activeElement?.closest('nav') ||
+                        document.activeElement === document.body
+                ),
+                'Tab never reaches the page under the open menu'
+            ).toBe(true);
+        }
 
         // So does Escape, and the focus goes back to the toggle
         await page.keyboard.press('Escape');
         await expect(menu(page)).toBeHidden();
         await expect(toggle(page)).toBeFocused();
+        await expect(page.locator('#root > [inert]:not(nav)')).toHaveCount(0);
+
+        // Back with the menu open closes it, and the page is reachable again (review of PR 50)
+        await toggle(page).click();
+        await expect(menu(page)).toBeVisible();
+        await page.goBack();
+        await expect(page).toHaveURL(/\/customers\/1\/$/);
+        await expect(menu(page)).toBeHidden();
         await expect(page.locator('#root > [inert]:not(nav)')).toHaveCount(0);
     });
 });
