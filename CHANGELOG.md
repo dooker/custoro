@@ -5,6 +5,8 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 ## Unreleased
 
+## 5.4.3 - 2026-12-05
+
 ### Fixed
 
 - **API with MySQL 8.4 after the mysql2 3.26 update**: mysql2 no longer fetches MySQL's RSA key over
