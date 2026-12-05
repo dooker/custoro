@@ -124,6 +124,9 @@ client() { command -v "$1" 2>/dev/null || command -v "$2" 2>/dev/null || true; }
 # reads ~/.my.cnf afterwards, and a web host's own (Zone.ee: host, and an empty user and password)
 # replaced the login with an empty one ("Access denied for user '<account>'@..., password: NO")
 # TLS as the migrations do it: DB_SSL=off plain, anything else verified (see config/dbSsl.js).
+# Plain, MySQL 8.4's own client may fetch the server's RSA key, which a login MySQL has not
+# cached needs (after a restart, a new user or a password change): without it a backup before
+# the API's first login failed with "Authentication requires secure connection" (2061).
 write_client_options() {
     local api=$1 program=$2 ssl ca port
     [ -z "$options" ] || rm -f "$options"
@@ -141,7 +144,8 @@ write_client_options() {
         if "$program" --version 2>/dev/null | grep -qi mariadb; then
             [ "$ssl" = off ] && echo "skip-ssl" || { echo "ssl"; echo "ssl-verify-server-cert"; }
         else
-            [ "$ssl" = off ] && echo "ssl-mode=DISABLED" || echo "ssl-mode=VERIFY_IDENTITY"
+            [ "$ssl" = off ] && printf 'ssl-mode=DISABLED\nget-server-public-key\n' ||
+                echo "ssl-mode=VERIFY_IDENTITY"
         fi
         [ -z "$ca" ] || echo "ssl-ca=$ca"
     } >"$options"
