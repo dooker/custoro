@@ -8,10 +8,11 @@ version number, kept in each app's `package.json`. The web app shows this file o
 ### Fixed
 
 - **API with MySQL 8.4 after the mysql2 3.26 update**: mysql2 no longer fetches MySQL's RSA key over
-  a connection without TLS, which the first login after the database starts needs, so the API and
-  the migrations could not reach a freshly started MySQL 8.4 (Docker installs, CI). Where `DB_SSL=off`
-  (the database on the same host or a private Docker network) the API may fetch it again;
-  `DB_SSL=verify` stays TLS only. The hosted MariaDB does not log in that way and is not affected
+  a connection without TLS, which every login MySQL has not cached needs (after a restart, a new
+  user or a password change), so the API and the migrations could not reach a freshly started
+  MySQL 8.4 (Docker installs, CI). Over a plain connection (`DB_SSL=off`, and for the API also an
+  unset `DB_SSL`) they may fetch it again, as before 3.26; `DB_SSL=verify` stays TLS only. The
+  hosted MariaDB does not log in that way and is not affected
 
 ### Changed
 
