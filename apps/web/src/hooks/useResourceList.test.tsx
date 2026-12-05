@@ -35,4 +35,31 @@ describe('useResourceList', () => {
         await waitFor(() => expect(result.current.data?.resource).toEqual([{ id: 2 }, { id: 1 }]));
         expect(Axios.get).toHaveBeenCalledTimes(1);
     });
+
+    // Copilot review of PR 75: a list that fits its rows to the window starts without a size
+    // (limit null, nothing asked), then asks with the measured one; that list, fresh in the cache,
+    // was not read again
+    it('reads the list again once its size is measured', async () => {
+        const client = new QueryClient(queryConfig);
+        const wrapper = ({ children }: { children: ReactNode }) => (
+            <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        );
+
+        client.setQueryData(listQueryKey(options), { resource: [{ id: 1 }], meta: { pages: 1 } });
+        vi.mocked(Axios.get).mockResolvedValue({
+            data: { success: true, resource: [{ id: 2 }, { id: 1 }], meta: { pages: 1 } },
+        } as AxiosResponse);
+
+        const { result, rerender } = renderHook(
+            ({ limit }: { limit: number | null }) =>
+                useResourceList<{ id: number }>({ ...options, limit }),
+            { wrapper, initialProps: { limit: null as number | null } }
+        );
+
+        expect(Axios.get).not.toHaveBeenCalled();
+
+        rerender({ limit: 10 });
+
+        await waitFor(() => expect(result.current.data?.resource).toEqual([{ id: 2 }, { id: 1 }]));
+    });
 });

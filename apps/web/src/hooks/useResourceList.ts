@@ -48,9 +48,12 @@ export const useResourceList = <T>(
         queryFn: () => fetchResourceList<T>(sized(options)),
         // The page shown stays while the next one loads
         placeholderData: keepPreviousData,
-        // Every visit reads the list again, showing the rows it has meanwhile: a change made
-        // elsewhere (an invoice made from worksheets) shows without a reload (issue 57)
-        refetchOnMount: 'always',
+        // Never fresh: every visit reads the list again, showing the rows it has meanwhile, so a
+        // change made elsewhere (an invoice made from worksheets) shows without a reload (issue
+        // 57). Not refetchOnMount: a list that fits its rows mounts without a size and asks once
+        // it is measured, which only reads again what is stale (Copilot, PR 75). A page read
+        // ahead (below) still shows at once, and is read again behind it
+        staleTime: 0,
         retry: 1,
         enabled: options.limit !== null,
     });
