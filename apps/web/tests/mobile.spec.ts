@@ -10,24 +10,29 @@ const desktop = { width: 1280, height: 835 };
 const toggle = (page: Page) => page.getByTestId('menu-toggle');
 const menu = (page: Page) => page.locator('#main-menu');
 
-// Wider than the window: the page scrolls sideways (a table may scroll in its own box instead)
-const pageWidth = (page: Page) =>
-    page.evaluate(() => ({
-        page: document.documentElement.scrollWidth,
-        window: window.innerWidth,
-    }));
-
-const expectFits = async (page: Page, path: string) => {
-    await page.goto(path);
+// The page open now is no wider than the window: it does not scroll sideways (a table may scroll
+// in its own box instead)
+const expectFits = async (page: Page) => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     // The lists ask for their rows once they know their size; wait for them
     await page.waitForLoadState('networkidle');
 
-    const { page: width, window } = await pageWidth(page);
+    const { width, window } = await page.evaluate(() => ({
+        width: document.documentElement.scrollWidth,
+        window: window.innerWidth,
+    }));
+    const path = new URL(page.url()).pathname;
 
     expect(width, `${path} is ${width} px wide in a ${window} px window`).toBeLessThanOrEqual(
         window
     );
+};
+
+// The first row of a list opened: a record of its kind
+const openFirstRecord = async (page: Page, list: string) => {
+    await page.goto(list);
+    await page.locator('tbody tr').first().getByRole('link').first().click();
+    await expect(page).not.toHaveURL(list);
 };
 
 test.describe('on a phone', () => {
@@ -47,15 +52,14 @@ test.describe('on a phone', () => {
             '/profile/',
             '/changelog/',
         ]) {
-            await expectFits(page, path);
+            await page.goto(path);
+            await expectFits(page);
         }
 
         // A record of each kind: the first row of its list
         for (const list of ['/customers/1/', '/products/1/', '/invoices/1/']) {
-            await page.goto(list);
-            await page.locator('tbody tr').first().getByRole('link').first().click();
-            await expect(page).not.toHaveURL(list);
-            await expectFits(page, new URL(page.url()).pathname);
+            await openFirstRecord(page, list);
+            await expectFits(page);
         }
     });
 
@@ -85,9 +89,7 @@ test.describe('on a phone', () => {
 
     test('buttons are the whole width, one on top of the other', async ({ page, request }) => {
         await login({ page, request });
-        await page.goto('/customers/1/');
-        await page.locator('tbody tr').first().getByRole('link').first().click();
-        await expect(page).toHaveURL(/\/customer\/1\/\d+\/$/);
+        await openFirstRecord(page, '/customers/1/');
         await expect(
             page.locator('header').first().getByRole('button', { name: 'Delete' })
         ).toBeVisible();
@@ -253,9 +255,7 @@ test.describe('on a phone', () => {
         request,
     }) => {
         await login({ page, request });
-        await page.goto('/customers/1/');
-        await page.locator('tbody tr').first().getByRole('link').first().click();
-        await expect(page).toHaveURL(/\/customer\/1\/\d+\/$/);
+        await openFirstRecord(page, '/customers/1/');
 
         const save = page.locator('header').first().getByRole('button', { name: 'Save' });
         const bottomGap = async () => {
@@ -296,11 +296,16 @@ test.describe('on a phone', () => {
         await expect(menu(page)).toBeHidden();
         await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
 
-        // So does Escape
+        // Open, Tab stays in the menu: the page under it is out of reach (Copilot, PR 50)
         await toggle(page).click();
         await expect(menu(page)).toBeVisible();
+        await expect(page.locator('#root > :not(nav)').first()).toHaveAttribute('inert', '');
+
+        // So does Escape, and the focus goes back to the toggle
         await page.keyboard.press('Escape');
         await expect(menu(page)).toBeHidden();
+        await expect(toggle(page)).toBeFocused();
+        await expect(page.locator('#root > [inert]:not(nav)')).toHaveCount(0);
     });
 });
 

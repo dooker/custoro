@@ -1,8 +1,9 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import LanguageSelector from './LanguageSelector';
 import { useAuth } from '../../../contexts/Auth';
+import { useEscape } from '../../../hooks/useEscape';
 import { useImage } from '../../../hooks/useImage';
 import { NavItem } from './NavItem';
 import Button from '../Form/Button';
@@ -43,34 +44,47 @@ const Navigation = () => {
     const wide = useMediaQuery(wideScreen, { noSsr: true });
     const [open, setOpen] = useState(false);
     const drawerOpen = open && !wide;
+    const navRef = useRef<HTMLElement>(null);
+    const toggleRef = useRef<HTMLButtonElement>(null);
+    const close = useCallback(() => setOpen(false), []);
 
+    // Escape closes it and gives the focus back to the toggle, which opened it
+    useEscape(
+        drawerOpen,
+        useCallback(() => {
+            setOpen(false);
+            toggleRef.current?.focus();
+        }, [])
+    );
+
+    // Open, the menu is all there is: the page under it (the menu's siblings in #root) neither
+    // scrolls with a swipe nor takes the focus from Tab, and screen readers skip it
     useEffect(() => {
-        if (!drawerOpen) {
+        const nav = navRef.current;
+
+        if (!drawerOpen || !nav) {
             return;
         }
 
-        const onKey = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                setOpen(false);
-            }
-        };
-
-        // The page under the open menu stays where it was instead of scrolling with a swipe
         const { overflow } = document.body.style;
+        // Not one that was inert already: it stays so when the menu closes
+        const page = [...(nav.parentElement?.children ?? [])].filter(
+            (element) => element !== nav && !element.hasAttribute('inert')
+        );
 
         document.body.style.overflow = 'hidden';
-        document.addEventListener('keydown', onKey);
+        page.forEach((element) => element.setAttribute('inert', ''));
 
         return () => {
             document.body.style.overflow = overflow;
-            document.removeEventListener('keydown', onKey);
+            page.forEach((element) => element.removeAttribute('inert'));
         };
     }, [drawerOpen]);
 
-    // A page opened from the menu (a link, the profile) closes it
+    // A page opened from a link in the menu closes it
     const closeOnLink = (event: MouseEvent<HTMLElement>) => {
-        if ((event.target as Element).closest('a, [data-closes-menu]')) {
-            setOpen(false);
+        if ((event.target as Element).closest('a')) {
+            close();
         }
     };
 
@@ -99,16 +113,19 @@ const Navigation = () => {
         <nav
             className={`bg-midnightBlue h-full row-start-1 row-end-3 ${styles.sidebar} ${drawerOpen ? styles.open : ''}`}
             aria-label={t('menu.navigation')}
+            ref={navRef}
         >
             {/* Three lines that turn into an X: above the open menu, so it closes it too */}
             <button
                 type="button"
                 className={styles.toggle}
+                ref={toggleRef}
                 aria-expanded={drawerOpen}
                 aria-controls="main-menu"
                 aria-label={t(drawerOpen ? 'menu.close' : 'menu.open')}
                 data-testid="menu-toggle"
-                onClick={() => setOpen(!open)}
+                // Hidden on a wide screen, where a click would only leave the menu open for a phone
+                onClick={() => setOpen(!wide && !open)}
             >
                 <span />
                 <span />
@@ -119,14 +136,16 @@ const Navigation = () => {
                 id="main-menu"
                 className={styles.container}
                 // Closed on a phone: out of sight, and out of reach of Tab and screen readers
-                inert={!wide && !open}
+                inert={!wide && !drawerOpen}
                 onClick={closeOnLink}
             >
                 <div>
                     <div
                         className={styles.profile}
-                        data-closes-menu
-                        onClick={() => navigate(PATHS.PROFILE)}
+                        onClick={() => {
+                            close();
+                            navigate(PATHS.PROFILE);
+                        }}
                     >
                         <div className={styles.avatar}>
                             {useImage({

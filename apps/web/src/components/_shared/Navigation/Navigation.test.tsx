@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { renderScreen } from '../../../test/renderScreen';
+import { asPhone } from '../../../test/screenWidth';
 import Navigation from './Navigation';
 
 vi.mock('../../../contexts/Auth', () => ({
@@ -10,19 +11,13 @@ vi.mock('../../../contexts/Auth', () => ({
     }),
 }));
 
-const wideWidth = window.innerWidth;
-
 const openMenu = () => screen.getByRole('button', { name: 'Open the menu' });
 const menu = () => document.getElementById('main-menu') as HTMLElement;
-
-afterEach(() => {
-    window.innerWidth = wideWidth;
-});
 
 describe('Navigation on a phone', () => {
     // On every path, as in the app: the menu stays while the page under it changes
     const phone = () => {
-        window.innerWidth = 375;
+        asPhone();
         renderScreen(<Navigation />, { path: '/customers/1/', route: '*' });
     };
 
@@ -59,6 +54,35 @@ describe('Navigation on a phone', () => {
 
         expect(openMenu()).toHaveAttribute('aria-expanded', 'false');
         expect(menu()).toHaveAttribute('inert');
+        // Back on the toggle that opened it, not lost on the page (Copilot, PR 50)
+        expect(openMenu()).toHaveFocus();
+    });
+
+    // Copilot review of PR 50: Tab went past the menu to the covered page's fields
+    it('keeps Tab and screen readers out of the page under it while open', () => {
+        asPhone();
+
+        const { container } = renderScreen(
+            <>
+                <Navigation />
+                <main data-testid="page">
+                    <button type="button">Save</button>
+                </main>
+            </>,
+            { path: '/customers/1/', route: '*' }
+        );
+        const page = screen.getByTestId('page');
+
+        expect(page).not.toHaveAttribute('inert');
+
+        fireEvent.click(openMenu());
+
+        expect(page).toHaveAttribute('inert');
+        expect(container.querySelector('nav')).not.toHaveAttribute('inert');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Close the menu' }));
+
+        expect(page).not.toHaveAttribute('inert');
     });
 
     it('closes when a page is opened from it', () => {
