@@ -378,6 +378,14 @@ test.describe('on a wide screen', () => {
         // The toggle is hidden there: the sidebar's link to the page open
         await expect(page.getByTestId('main-link-customers')).toBeFocused();
 
+        // A link of the open phone menu is still there as the sidebar's: the focus stays on it
+        // (Copilot review of PR 73)
+        await page.setViewportSize(phone);
+        await toggle(page).click();
+        await page.getByTestId('main-link-products').focus();
+        await page.setViewportSize(desktop);
+        await expect(page.getByTestId('main-link-products')).toBeFocused();
+
         await page.goto('/settings/pdf/');
         await page.getByRole('button', { name: 'Pdf settings' }).focus();
         await page.setViewportSize(phone);

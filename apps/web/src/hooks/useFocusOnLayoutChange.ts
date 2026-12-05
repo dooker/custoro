@@ -9,12 +9,20 @@ interface FocusOnLayoutChangeIF {
     target: () => HTMLElement | null | undefined;
 }
 
+// Out of the keyboard's reach: gone from the page, in an inert part, or not shown
+const unreachable = (element: Element) =>
+    !element.isConnected ||
+    !!element.closest('[inert]') ||
+    (typeof element.checkVisibility === 'function'
+        ? !element.checkVisibility()
+        : getComputedStyle(element).display === 'none');
+
 /**
  * Keeps the keyboard's place when the screen turns: a tablet rotated or a window resized past a
  * breakpoint swaps one layout for another (the sidebar for the phone's menu, the settings' tabs for
  * their list), and the focused button went with the old one, leaving the focus nowhere. If the
- * focus was last in this part of the page and is now lost (on the body, or still on the hidden
- * element), the new layout's target gets it.
+ * focus was last in this part of the page and is now lost (on the body, or still on an element
+ * that is hidden or inert now), the new layout's target gets it.
  *
  * Where the focus is gets noted all along, not when the query changes: in a browser React has
  * already swapped the layout by then (its own listener ran first), and a removed element gives no
@@ -46,7 +54,12 @@ export const useFocusOnLayoutChange = ({ matches, inside, target }: FocusOnLayou
 
     useEffect(() => {
         const focused = document.activeElement;
-        const lost = !focused || focused === document.body || latestRef.current.inside(focused);
+        // Still on an element the new layout shows (the open menu's link, now the sidebar's): left
+        // there
+        const lost =
+            !focused ||
+            focused === document.body ||
+            (latestRef.current.inside(focused) && unreachable(focused));
 
         if (wasInsideRef.current && lost) {
             latestRef.current.target()?.focus();

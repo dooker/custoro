@@ -245,10 +245,24 @@ describe('Navigation when the screen turns', () => {
     it('gives the focus to the link of the page open when the toggle is hidden', () => {
         phone();
         openMenu().focus();
+        // The stylesheet hides it from 900 px; jsdom has none
+        openMenu().style.display = 'none';
 
         setWidth(1024);
 
         expect(screen.getByTestId('main-link-customers')).toHaveFocus();
+    });
+
+    // Copilot review of PR 73: the open menu's link stays where it was as the sidebar, and the
+    // focus was taken from it
+    it('leaves the focus on a menu link that is still there', () => {
+        phone();
+        fireEvent.click(openMenu());
+        screen.getByTestId('main-link-products').focus();
+
+        setWidth(1024);
+
+        expect(screen.getByTestId('main-link-products')).toHaveFocus();
     });
 
     it('leaves the focus alone after a tap on the page’s background', () => {
