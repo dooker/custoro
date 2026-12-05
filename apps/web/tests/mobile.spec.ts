@@ -414,3 +414,102 @@ test.describe('on a wide screen', () => {
         await expect(page.getByRole('button', { name: 'Pdf settings' })).toBeFocused();
     });
 });
+
+// Issues 69, 62, 65 and 66, and the profile's password eye
+test.describe('the background logo, avatars, the profile and the tab title', () => {
+    test.describe('on a phone', () => {
+        test.use({ viewport: phone, hasTouch: true });
+
+        test('the background logo takes about half the screen’s width, not most of it', async ({
+            page,
+        }) => {
+            await page.goto('/login/');
+
+            const logo = await page.locator('#root > svg').boundingBox();
+
+            expect(logo!.width).toBeLessThanOrEqual(phone.width * 0.55 + 1);
+            expect(logo!.x + logo!.width).toBeLessThanOrEqual(phone.width);
+        });
+
+        test('the profile: one field per row, each password’s eye inside its box', async ({
+            page,
+            request,
+        }) => {
+            await login({ page, request });
+            await page.goto('/profile/');
+
+            const fields = page.locator('.general-form .field');
+            const name = await fields.nth(0).boundingBox();
+            const email = await fields.nth(1).boundingBox();
+
+            expect(email!.y).toBeGreaterThanOrEqual(name!.y + name!.height);
+
+            // The current password's label takes two lines here: its eye sat above the box
+            for (const field of await page.locator('.password-field').all()) {
+                const box = await field.locator('input').boundingBox();
+                const eye = await field.locator('svg').first().boundingBox();
+
+                expect(eye!.y).toBeGreaterThanOrEqual(box!.y);
+                expect(eye!.y + eye!.height).toBeLessThanOrEqual(box!.y + box!.height);
+                expect(eye!.x + eye!.width).toBeLessThanOrEqual(box!.x + box!.width);
+            }
+        });
+    });
+
+    test.describe('on a wide screen', () => {
+        test.use({ viewport: desktop });
+
+        test('the avatars are circles: in the menu and in the users list', async ({
+            page,
+            request,
+        }) => {
+            await login({ page, request });
+            await page.goto('/users/1/');
+            await expect(page.locator('tbody tr').first()).toBeVisible();
+
+            for (const avatar of [
+                page.locator('#main-menu [class*="avatar"] img'),
+                page.locator('tbody tr').first().locator('[class*="avatar"] img'),
+            ]) {
+                const box = await avatar.boundingBox();
+
+                expect(box!.width).toBeGreaterThan(0);
+                expect(box!.width).toBe(box!.height);
+                expect(await avatar.evaluate((img) => getComputedStyle(img).borderRadius)).toBe(
+                    '50%'
+                );
+                expect(await avatar.evaluate((img) => getComputedStyle(img).objectFit)).toBe(
+                    'cover'
+                );
+            }
+        });
+
+        test('the profile: name and email side by side, the passwords under them', async ({
+            page,
+            request,
+        }) => {
+            await login({ page, request });
+            await page.goto('/profile/');
+
+            const fields = page.locator('.general-form .field');
+            const [name, email, password, current] = await Promise.all(
+                [0, 1, 2, 3].map((index) => fields.nth(index).boundingBox())
+            );
+
+            expect(email!.y).toBe(name!.y);
+            expect(email!.x).toBeGreaterThan(name!.x + name!.width);
+            expect(current!.y).toBe(password!.y);
+            expect(password!.y).toBeGreaterThan(name!.y);
+        });
+
+        test('the tab names the page, the company and Custoro', async ({ page, request }) => {
+            await login({ page, request });
+            await page.goto('/customers/1/');
+
+            await expect(page).toHaveTitle(/^Customers · (.+ · )?Custoro$/);
+
+            await page.goto('/profile/');
+            await expect(page).toHaveTitle(/^Profile · (.+ · )?Custoro$/);
+        });
+    });
+});
