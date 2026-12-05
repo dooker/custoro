@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { AxiosResponse } from 'axios';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router';
@@ -8,6 +8,7 @@ import { Axios } from '../../Axios';
 // Sets up i18n with the English texts, as for the other screen tests
 import '../../test/renderScreen';
 import Tenant from './Tenant';
+import { RESOURCE } from '../../variables';
 
 vi.mock('../../Axios', () => ({ Axios: { get: vi.fn(), post: vi.fn(), put: vi.fn() } }));
 
@@ -18,9 +19,9 @@ const Back = () => {
 };
 
 // The browser's history: the new company form, then the company just made (id 5)
-const renderAfterCreate = () =>
+const renderAfterCreate = (client = new QueryClient()) =>
     render(
-        <QueryClientProvider client={new QueryClient()}>
+        <QueryClientProvider client={client}>
             <MemoryRouter initialEntries={['/tenant/1/0/', '/tenant/1/5/']} initialIndex={1}>
                 <Suspense fallback={null}>
                     <Routes>
@@ -76,5 +77,24 @@ describe('Tenant', () => {
         expect(await screen.findByRole('heading', { name: 'New company' })).toBeInTheDocument();
         expect(await screen.findByRole('textbox', { name: 'Name' })).toHaveValue('');
         expect(screen.getByRole('textbox', { name: 'Email of its first admin' })).toHaveValue('');
+    });
+
+    // Issue 55: the company's new name showed under the user's name in the menu only after a
+    // reload; that name comes from the profile, which is read again after a save
+    it('reads the profile again after a save, for the name in the menu', async () => {
+        const client = new QueryClient();
+        const invalidate = vi.spyOn(client, 'invalidateQueries');
+
+        vi.mocked(Axios.put).mockResolvedValue({ data: { success: true } } as AxiosResponse);
+        renderAfterCreate(client);
+        fireEvent.change(await screen.findByRole('textbox', { name: 'Name' }), {
+            target: { value: 'Orbit Systems OÜ' },
+        });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+        await waitFor(() =>
+            expect(invalidate).toHaveBeenCalledWith({ queryKey: [RESOURCE.PROFILE] })
+        );
     });
 });

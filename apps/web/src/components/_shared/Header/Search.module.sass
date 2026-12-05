@@ -69,6 +69,11 @@ $field-height: string.unquote(variables.$button-desktop-height + 'px')
     // 16px: a phone does not zoom in on the field when it gets the focus
     font-size: 16px
 
+    // One X clears it, the app's own (issue 64): not the one Chrome and Safari draw in a search field
+    &::-webkit-search-cancel-button
+        appearance: none
+        display: none
+
     @include mixins.for-tablet-portrait-up
         // Against the button, as high as it is
         height: auto

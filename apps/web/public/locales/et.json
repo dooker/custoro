@@ -76,6 +76,9 @@
         },
         "newInvoice": "Uus nr"
     },
+    "invoice": {
+        "singular": "arverea"
+    },
     "invoices": {
         "singular": "Arve",
         "plural": "Arved",
@@ -110,7 +113,8 @@
         "sent": "Saadetud"
     },
     "worksheets-per-customer": {
-        "plural": "Töölehed"
+        "plural": "Töölehed",
+        "singular": "töölehe"
     },
     "profile": {
         "singular": "Profiil",

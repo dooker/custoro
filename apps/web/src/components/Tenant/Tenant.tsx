@@ -69,9 +69,12 @@ const Tenant = () => {
         ? t('tenants.new')
         : `${t('tenants.singular')}${tenant ? ` - ${tenant.name}` : ''}`;
 
+    // The profile too: the company's name under the user's name in the menu comes from it, and it
+    // showed the old name until a reload (issue 55)
     const invalidator = async () => {
         await queryClient.invalidateQueries({ queryKey: [RESOURCE.TENANTS] });
         await queryClient.invalidateQueries({ queryKey: [RESOURCE.TENANT] });
+        await queryClient.invalidateQueries({ queryKey: [RESOURCE.PROFILE] });
     };
 
     // Every change answers like the rest of the API; the lists are read again after a success
