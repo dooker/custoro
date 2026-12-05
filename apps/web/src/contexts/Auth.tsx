@@ -102,3 +102,7 @@ export const useAuth = () => {
 
     return context;
 };
+
+// The login where there is one, undefined outside an AuthProvider (a component rendered on its own,
+// as in a test) instead of an error
+export const useOptionalAuth = () => use(AuthContext);
