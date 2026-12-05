@@ -12,7 +12,9 @@ version number, kept in each app's `package.json`. The web app shows this file o
 - **Custoro on a phone**: the layout is now built for a phone first. Every page fits the screen
   without scrolling sideways; on a phone the menu opens over the whole screen from the button in
   the header's corner (three lines that turn into an X), and closes with it, Escape or any page
-  opened from it. From 900 px (a tablet on its side, a laptop) the menu is the sidebar, as before
+  opened from it. While it is open, Tab and screen readers stay in the menu (the page under it is
+  out of their reach), and Escape gives the focus back to the button. From 900 px (a tablet on its
+  side, a laptop) the menu is the sidebar, as before
 
 ### Changed
 
@@ -29,12 +31,14 @@ version number, kept in each app's `package.json`. The web app shows this file o
 - **Home on a phone**: the four small lists one under the other, each as high as its rows, with
   the menu's icon; on every screen a small list's title opens the whole list, and the lists come
   in the menu's order (products, customers, worksheets, invoices)
-- **A form's Save on a phone** stays at the bottom of the screen while the form scrolls, and every
-  field has its own row
+- **A form's Save on a phone** (a new company's Create too) stays at the bottom of the screen while
+  the form scrolls, and every field has its own row
 - **Search on a phone**: the search field opens as its own row under the button, as high as on a
   desktop
 - **Settings on a phone**: the sections are a menu that opens over the form from one button with
-  the open section's name
+  the open section's name; Escape or a section picked gives the focus back to that button
+- **Lists that open on a tap outside them** (the PDF choices, the invoice date, the settings'
+  sections) close on an iPhone too when the tap is on the page's background
 - **Invoices**: the product picker for a new line takes the row's width (it was squeezed into the
   name column) and its list covers the Add button; a quantity sits in the middle of its row
 - **Login, forgot password and the password link on a phone**: the box fits the screen, the
