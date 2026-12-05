@@ -13,6 +13,11 @@
 //                mysql2 3.26+ refuses that unless allowed, since a key fetched over a network
 //                you do not trust could be someone else's.
 //
+// Unset, DB_SSL is "verify" in production (NODE_ENV=production) and "off" elsewhere (dev, CI,
+// tests), for the API and the migrations alike: a production install that leaves it out gets the
+// checked connection, and "off" is always someone's choice (docker-compose.prod.yml sets it for
+// its private network).
+//
 // There is deliberately no "encrypt but don't check" mode: without the check anyone between
 // the app and the database can read the traffic, password included.
 const fs = require("fs");
@@ -20,7 +25,8 @@ const net = require("net");
 
 const modes = ["verify", "off"];
 
-const getDbSsl = (defaultMode) => {
+const getDbSsl = () => {
+    const defaultMode = process.env.NODE_ENV === "production" ? "verify" : "off";
     const mode = String(process.env.DB_SSL || defaultMode).toLowerCase();
 
     if (!modes.includes(mode)) {
@@ -49,8 +55,8 @@ const getDbSsl = (defaultMode) => {
 
 // The connection options for DB_SSL: checked TLS, or the trusted plain connection that may fetch
 // the server's key (MariaDB, the hosted database, ignores that option)
-const getDbTransport = (defaultMode) => {
-    const ssl = getDbSsl(defaultMode);
+const getDbTransport = () => {
+    const ssl = getDbSsl();
 
     return ssl ? { ssl } : { allowPublicKeyRetrieval: true };
 };

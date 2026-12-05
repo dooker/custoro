@@ -5,6 +5,19 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 ## Unreleased
 
+## 5.4.4 - 2026-12-05
+
+### Fixed
+
+- **Database TLS in production without Docker**: with `DB_SSL` left out, as the guide says, the
+  migrations used TLS with the certificate checked but the API talked to the database in plain
+  text. Both now default to `verify` in production; `docker-compose.prod.yml` sets `off` for its
+  private network as before. Zone already connects this way. Set `DB_SSL=off` for a database on
+  the same machine without TLS
+- **Backups with MySQL's own client where `DB_SSL=off`**: `custoro backup` and restore could fail
+  with "Authentication requires secure connection" (2061) after a MySQL 8.4 restart, before the
+  API had logged in; the client may now fetch the server's key there, as the API does
+
 ## 5.4.3 - 2026-12-05
 
 ### Fixed

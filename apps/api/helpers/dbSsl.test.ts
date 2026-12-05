@@ -17,29 +17,34 @@ beforeEach(() => {
 
 describe("getDbTransport", () => {
     // Only the plain connection of DB_SSL=off, on a trusted network, may fetch the server's key
-    it("uses the default when DB_SSL is not set", () => {
+    it("is plain in development and checked TLS in production when DB_SSL is not set", () => {
         delete process.env.DB_SSL;
 
-        expect(getDbTransport("off")).toEqual({ allowPublicKeyRetrieval: true });
-        expect(getDbTransport("verify")).toEqual({
+        process.env.NODE_ENV = "development";
+        expect(getDbTransport()).toEqual({ allowPublicKeyRetrieval: true });
+
+        process.env.NODE_ENV = "production";
+        expect(getDbTransport()).toEqual({
             ssl: { rejectUnauthorized: true, verifyIdentity: true }
         });
     });
 
     it("lets DB_SSL override the default, in any case", () => {
+        process.env.NODE_ENV = "development";
         process.env.DB_SSL = "VERIFY";
-        expect(getDbTransport("off")).toEqual({
+        expect(getDbTransport()).toEqual({
             ssl: { rejectUnauthorized: true, verifyIdentity: true }
         });
 
+        process.env.NODE_ENV = "production";
         process.env.DB_SSL = "off";
-        expect(getDbTransport("verify")).toEqual({ allowPublicKeyRetrieval: true });
+        expect(getDbTransport()).toEqual({ allowPublicKeyRetrieval: true });
     });
 
     it("always checks the certificate and its host name when TLS is on", () => {
         process.env.DB_SSL = "verify";
 
-        expect(getDbTransport("off").ssl).toMatchObject({
+        expect(getDbTransport().ssl).toMatchObject({
             rejectUnauthorized: true,
             verifyIdentity: true
         });
@@ -49,14 +54,14 @@ describe("getDbTransport", () => {
         process.env.DB_SSL = "verify";
         process.env.DB_HOST = "10.0.0.5";
 
-        expect(() => getDbTransport("off")).toThrow(/host name/);
+        expect(() => getDbTransport()).toThrow(/host name/);
     });
 
     it("allows an IP address without TLS", () => {
         process.env.DB_SSL = "off";
         process.env.DB_HOST = "10.0.0.5";
 
-        expect(getDbTransport("verify")).toEqual({ allowPublicKeyRetrieval: true });
+        expect(getDbTransport()).toEqual({ allowPublicKeyRetrieval: true });
     });
 
     it("reads the CA certificate from DB_SSL_CA", () => {
@@ -67,7 +72,7 @@ describe("getDbTransport", () => {
         process.env.DB_SSL = "verify";
         process.env.DB_SSL_CA = caFile;
 
-        expect(getDbTransport("off").ssl).toEqual({
+        expect(getDbTransport().ssl).toEqual({
             rejectUnauthorized: true,
             verifyIdentity: true,
             ca: fs.readFileSync(caFile, "utf8")
@@ -77,6 +82,6 @@ describe("getDbTransport", () => {
     it.each(["insecure", "true", "required"])("refuses the unknown mode %s", (mode) => {
         process.env.DB_SSL = mode;
 
-        expect(() => getDbTransport("off")).toThrow(/DB_SSL must be/);
+        expect(() => getDbTransport()).toThrow(/DB_SSL must be/);
     });
 });

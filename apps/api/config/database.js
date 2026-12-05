@@ -21,7 +21,7 @@ const dbConfig = {
     multipleStatements: true,
     // Production migrations verify the server certificate unless DB_SSL says otherwise
     // (see dbSsl.js); they used to encrypt without checking who answered
-    ...getDbTransport(envType === "production" ? "verify" : "off")
+    ...getDbTransport()
 };
 
 module.exports = {

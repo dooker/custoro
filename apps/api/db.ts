@@ -29,9 +29,9 @@ export const getPool = (database: string) => {
             // Prices, quantities and VAT are DECIMAL columns, which mysql2 returns as strings
             // unless asked; the API and the web app work with numbers
             decimalNumbers: true,
-            // Plain by default (the database sits on a private Docker network); set DB_SSL=verify
-            // when it is reached over a network you do not control, see config/dbSsl.js
-            ...getDbTransport("off")
+            // TLS with the certificate checked in production unless DB_SSL=off says the network
+            // is trusted (docker-compose.prod.yml), plain in dev; see config/dbSsl.js
+            ...getDbTransport()
         });
 
         console.log(`Created new pool for DB: ${database}`);
