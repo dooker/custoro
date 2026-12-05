@@ -5,6 +5,8 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 ## Unreleased
 
+## 5.4.5 - 2026-12-05
+
 ### Changed
 
 - **Five small fixes to how Custoro looks** (issues 69, 62, 58, 66, 65):
