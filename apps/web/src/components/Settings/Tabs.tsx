@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState, type FocusEvent } from 'react';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import Button from '../_shared/Form/Button';
 import { useOutsideAlerter } from '../../hooks/clickOutside';
@@ -37,6 +37,11 @@ export const Tabs = ({ doSave, activeTab, setActiveTab }: TabsIF) => {
     const currentRef = useRef<HTMLButtonElement>(null);
     const label = (tab: TabKey) => t(`settings.titles.${tab}Settings`);
 
+    // A wide screen shows the tabs: turned back, the list is not found open again
+    if (open && wide) {
+        setOpen(false);
+    }
+
     // The open list floats over the form: a tap outside it closes it; Escape or a section picked
     // with the keyboard closes it too, and the focus goes back to the button that opened it (the
     // focused section's button is gone with the list)
@@ -49,6 +54,13 @@ export const Tabs = ({ doSave, activeTab, setActiveTab }: TabsIF) => {
     useOutsideAlerter({ ref: pickerRef, callback: close });
     useEscape(open, closeToCurrent);
 
+    // Tab past the last section closes it: it would float over the field that gets the focus
+    const closeOnFocusOut = (event: FocusEvent<HTMLDivElement>) => {
+        if (!pickerRef.current?.contains(event.relatedTarget as Node | null)) {
+            close();
+        }
+    };
+
     const onClick = (tab: TabKey) => {
         closeToCurrent();
         doSave();
@@ -59,13 +71,14 @@ export const Tabs = ({ doSave, activeTab, setActiveTab }: TabsIF) => {
 
     if (!wide) {
         return (
-            <div className={styles.picker} ref={pickerRef}>
+            <div className={styles.picker} ref={pickerRef} onBlur={closeOnFocusOut}>
                 <button
                     type="button"
                     className={styles.current}
                     ref={currentRef}
                     aria-expanded={open}
-                    aria-controls="settings-sections"
+                    // Only while it is there
+                    aria-controls={open ? 'settings-sections' : undefined}
                     data-testid="settings-sections"
                     onClick={() => setOpen(!open)}
                 >
