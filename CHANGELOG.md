@@ -5,6 +5,20 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 ## Unreleased
 
+### Fixed
+
+- **A new invoice shows in the invoice list at once**: worksheets added to a new invoice, then the
+  invoice list opened from the menu, showed the list without it until a reload. Every list now
+  reads itself again on each visit (showing its rows meanwhile), and adding to an invoice reads the
+  invoice and worksheet lists again
+- **A company's new name shows in the menu at once**: renamed on its page, the company kept its
+  old name under the user's name until a reload
+- **The delete question names a customer's worksheet and an invoice line**: it showed
+  "worksheets-per-customer.singular" and "invoice.singular" instead, in every language
+- **One X in the search field**: Chrome and Safari drew their own X beside the app's
+- **No "Loading fallback…" where the avatar goes**: the grey silhouette shows at once when there is
+  no picture, and a new picture is tried after one that did not load
+
 ## 5.4.1 - 2026-12-05
 
 ### Fixed
