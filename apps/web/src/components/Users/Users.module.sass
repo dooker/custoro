@@ -1,10 +1,12 @@
 @use "src/assets/stylesheets/variables" as variables
 
-// As high as a line of text. Not max-width: 100%, which squeezed it to nothing in a cell that stays
-// on one line.
+// As high as a line of text, round like the one in the menu (issue 62). Not max-width: 100%, which
+// squeezed it to nothing in a cell that stays on one line.
 .avatar img
     display: block
     width: variables.$list-line
     height: variables.$list-line
     max-width: none
+    border-radius: 50%
     object-fit: cover
+    object-position: center
