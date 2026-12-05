@@ -40,6 +40,7 @@ const Product = () => {
         {
             label: 'button.save',
             onClick: () => formRef.current?.submitSave(),
+            keepInView: true,
             dataTestId: 'save-product',
         },
         {

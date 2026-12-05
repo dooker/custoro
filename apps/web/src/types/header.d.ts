@@ -13,6 +13,8 @@ export interface HeaderButtonIF {
     // Shown under the button, such as the "Add to invoice" choices
     dropdown?: ReactNode;
     dataTestId?: string;
+    // A form's Save: on a phone it stays at the bottom of the screen while the form scrolls
+    keepInView?: boolean;
 }
 
 // The search box in a list's header: the word in the URL and how to change it

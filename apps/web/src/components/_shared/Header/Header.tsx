@@ -14,11 +14,11 @@ const Header = ({ title, buttons = [], search }: HeaderIF) => {
 
     // A form's Save stays in view on a phone while the form scrolls (Header.module.sass)
     const renderButton = (
-        { label, classname, onClick, dropdown, dataTestId, disabled }: HeaderButtonIF,
+        { label, classname, onClick, dropdown, dataTestId, disabled, keepInView }: HeaderButtonIF,
         index: number
     ) => (
         <ConditionalWrapper
-            condition={!!dropdown || label === 'button.save'}
+            condition={!!dropdown || !!keepInView}
             wrapper={(children) => (
                 <div className={dropdown ? styles.wrapper : styles.keepInView}>{children}</div>
             )}
@@ -38,15 +38,14 @@ const Header = ({ title, buttons = [], search }: HeaderIF) => {
     );
 
     return (
+        // Position, the title's size and the actions' flex: Header.module.sass, per screen width
         <header
-            className={`flex justify-between items-center bg-midnightBlue sticky top-0 z-20 ${styles.header}`}
+            className={`flex justify-between items-center bg-midnightBlue top-0 z-20 ${styles.header}`}
         >
-            <h1 className="text-2xl text-logo no-underline">{title}</h1>
+            <h1 className="text-logo no-underline">{title}</h1>
 
             {(search || buttons.length > 0) && (
-                <div
-                    className={`flex gap-12 flex-wrap flex-[1_0_auto] justify-end ${styles.actions}`}
-                >
+                <div className={`flex gap-12 flex-wrap justify-end ${styles.actions}`}>
                     {search && <Search value={search.value} onChange={search.onChange} />}
                     {buttons.map(renderButton)}
                 </div>

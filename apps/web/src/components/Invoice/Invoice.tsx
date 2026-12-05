@@ -36,6 +36,7 @@ const Invoice = () => {
     const saveButton = {
         label: 'button.save',
         onClick: () => formRef.current?.submitSave(),
+        keepInView: true,
     };
     const goBackButton = {
         label: 'button.goBack',

@@ -116,6 +116,7 @@ const Tenant = () => {
         {
             label: isNew ? 'tenants.create' : 'button.save',
             onClick: () => void save(),
+            keepInView: true,
             dataTestId: 'save-tenant',
             disabled: busy,
         },

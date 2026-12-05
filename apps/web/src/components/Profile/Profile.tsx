@@ -91,7 +91,13 @@ const Profile = () => {
         doSave(draft);
     };
 
-    const buttons = [{ label: 'button.save', onClick: () => doSave(draft as ProfileIF) }];
+    const buttons = [
+        {
+            label: 'button.save',
+            onClick: () => doSave(draft as ProfileIF),
+            keepInView: true,
+        },
+    ];
 
     if (!draft) return <Loader />;
 
