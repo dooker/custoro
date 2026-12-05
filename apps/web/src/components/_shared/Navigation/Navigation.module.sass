@@ -95,6 +95,11 @@ $toggle-size: variables.$menu-toggle-size
             background: variables.$wet-asphalt
             outline: none
 
+        // A ring that shows on the dark band (the focus comes back here after Escape)
+        &:focus-visible
+            outline: 2px solid variables.$white
+            outline-offset: 2px
+
         @include mixins.for-tablet-portrait-up
             position: fixed
 

@@ -32,9 +32,10 @@
     font-weight: 700
     text-align: left
 
+    // White on the blue: the focus comes back here after Escape or a section picked
     &:focus-visible
-        outline: 2px solid variables.$green-sea
-        outline-offset: -2px
+        outline: 2px solid variables.$white
+        outline-offset: -4px
 
 // A chevron that points up while the list is open
 .chevron
@@ -83,7 +84,10 @@
         &:hover,
         &:focus-visible
             background: variables.$hover
-            outline: none
+
+        &:focus-visible
+            outline: 2px solid variables.$belize-hole
+            outline-offset: -2px
 
         &[aria-current="page"]
             font-weight: 700
