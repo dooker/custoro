@@ -116,6 +116,25 @@ test.describe('on a phone', () => {
         }
     });
 
+    // Copilot review of PR 50: in its dropdown's wrapper, Add to invoice kept a button's own width
+    test('Add to invoice, a button with choices under it, is the whole width too', async ({
+        page,
+        request,
+    }) => {
+        await login({ page, request });
+        // The demo's first customer has worksheets not on an invoice yet
+        await page.goto('/worksheets/1/1/1/');
+        await page.locator('tbody').getByRole('checkbox').first().check();
+
+        const box = await page
+            .locator('header')
+            .first()
+            .getByRole('button', { name: 'Add to invoice' })
+            .boundingBox();
+
+        expect(box!.width).toBeGreaterThan(phone.width - 30);
+    });
+
     test('Home’s small lists are as high as their rows, not the screen', async ({
         page,
         request,

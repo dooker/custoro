@@ -60,6 +60,11 @@ $toggle-top: math.div(variables.$header-height - variables.$menu-toggle-size, 2)
 .wrapper
     position: relative
 
+    // A button with choices under it (Add to invoice) is the whole width too, as the others are
+    @include mixins.for-phone-only
+        > button
+            width: 100%
+
 // A form's Save: on a phone, where the header scrolls away, it stays at the bottom of the screen
 // while the form scrolls, big enough for a thumb; from tablet portrait it is in the header, which
 // stays at the top, as the header's other buttons are (Button.module.sass .large)
