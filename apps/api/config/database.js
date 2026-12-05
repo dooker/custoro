@@ -1,7 +1,7 @@
 const path = require("path");
 const fs = require("fs");
 const dotenv = require("dotenv");
-const { getDbSsl } = require("./dbSsl");
+const { getDbTransport } = require("./dbSsl");
 
 dotenv.config();
 const envType = process.env.NODE_ENV || "development";
@@ -21,7 +21,7 @@ const dbConfig = {
     multipleStatements: true,
     // Production migrations verify the server certificate unless DB_SSL says otherwise
     // (see dbSsl.js); they used to encrypt without checking who answered
-    ssl: getDbSsl(envType === "production" ? "verify" : "off")
+    ...getDbTransport(envType === "production" ? "verify" : "off")
 };
 
 module.exports = {

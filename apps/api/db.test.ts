@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const createPool = vi.fn(() => ({}));
 
@@ -6,7 +6,12 @@ vi.mock("mysql2/promise", () => ({ default: { createPool } }));
 
 const { getPool } = await import("./db");
 
+afterEach(() => {
+    vi.unstubAllEnvs();
+});
+
 beforeEach(() => {
+    vi.stubEnv("DB_SSL", undefined);
     vi.spyOn(console, "log").mockImplementation(() => undefined);
 });
 
@@ -21,8 +26,11 @@ describe("getPool", () => {
             waitForConnections: true,
             connectionLimit: 10,
             connectTimeout: 10000,
-            enableKeepAlive: true
+            enableKeepAlive: true,
+            // DB_SSL=off by default (a private Docker network): the server's key may be fetched
+            allowPublicKeyRetrieval: true
         });
+        expect(options.ssl).toBeUndefined();
         // 0 would let any number of requests wait
         expect(options.queueLimit).toBeGreaterThan(0);
         expect(options.queueLimit).toBeLessThan(Infinity);

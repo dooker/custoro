@@ -5,6 +5,22 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 ## Unreleased
 
+## 5.4.3 - 2026-12-05
+
+### Fixed
+
+- **API with MySQL 8.4 after the mysql2 3.26 update**: mysql2 no longer fetches MySQL's RSA key over
+  a connection without TLS, which every login MySQL has not cached needs (after a restart, a new
+  user or a password change), so the API and the migrations could not reach a freshly started
+  MySQL 8.4 (Docker installs, CI). Over a plain connection (`DB_SSL=off`, and for the API also an
+  unset `DB_SSL`) they may fetch it again, as before 3.26; `DB_SSL=verify` stays TLS only. The
+  hosted MariaDB does not log in that way and is not affected
+
+### Changed
+
+- **API dependencies: minor and patch updates** (Sentry 11.22, mysql2 3.26, nodemailer 10.6.2,
+  ESLint 10.16, globals 17.15). Nothing else changes for users
+
 ## 5.4.2 - 2026-12-05
 
 ### Fixed

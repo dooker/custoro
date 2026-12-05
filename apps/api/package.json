@@ -1,6 +1,6 @@
 {
     "name": "custoro-api",
-    "version": "5.4.2",
+    "version": "5.4.3",
     "description": "Custoro REST API",
     "scripts": {
         "build": "tsc",
@@ -24,8 +24,8 @@
     },
     "dependencies": {
         "@react-pdf/renderer": "^4.9.2",
-        "@sentry/node": "^11.19.0",
-        "@sentry/profiling-node": "^11.19.0",
+        "@sentry/node": "^11.22.0",
+        "@sentry/profiling-node": "^11.22.0",
         "bcryptjs": "^3.0.3",
         "cors": "^2.8.6",
         "dotenv": "^18.0.10",
@@ -35,8 +35,8 @@
         "i18next-http-middleware": "^3.11.1",
         "jsonwebtoken": "^9.0.3",
         "multer": "^2.5.0",
-        "mysql2": "^3.24.6",
-        "nodemailer": "^10.6.1",
+        "mysql2": "^3.26.0",
+        "nodemailer": "^10.6.2",
         "react": "^19.3.1"
     },
     "devDependencies": {
@@ -50,9 +50,9 @@
         "@types/react": "^19.3.3",
         "db-migrate": "^0.11.14",
         "db-migrate-mysql": "^3.2.1",
-        "eslint": "^10.15.0",
+        "eslint": "^10.16.0",
         "eslint-config-prettier": "^10.1.9",
-        "globals": "^17.14.0",
+        "globals": "^17.15.0",
         "nodemon": "^3.1.14",
         "prettier": "^3.10.1",
         "typescript": "^6.0.3",

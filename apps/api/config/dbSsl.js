@@ -7,7 +7,11 @@
 //                address cannot be checked. MySQL's auto-generated certificates name no host,
 //                so they never pass: give the server a certificate for its name, or use
 //                DB_SSL=off where the network between app and database is trusted.
-// DB_SSL=off     no TLS, for a database on the same host or a private Docker network.
+// DB_SSL=off     no TLS, for a database on the same host or a private Docker network. There
+//                mysql2 may fetch the server's RSA key, which MySQL 8.4 needs whenever it has no
+//                cached login for a user (after a restart, a new user or a password change);
+//                mysql2 3.26+ refuses that unless allowed, since a key fetched over a network
+//                you do not trust could be someone else's.
 //
 // There is deliberately no "encrypt but don't check" mode: without the check anyone between
 // the app and the database can read the traffic, password included.
@@ -43,4 +47,12 @@ const getDbSsl = (defaultMode) => {
     };
 };
 
-module.exports = { getDbSsl };
+// The connection options for DB_SSL: checked TLS, or the trusted plain connection that may fetch
+// the server's key (MariaDB, the hosted database, ignores that option)
+const getDbTransport = (defaultMode) => {
+    const ssl = getDbSsl(defaultMode);
+
+    return ssl ? { ssl } : { allowPublicKeyRetrieval: true };
+};
+
+module.exports = { getDbTransport };

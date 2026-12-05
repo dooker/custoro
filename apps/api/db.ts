@@ -1,5 +1,5 @@
 import mysql from "mysql2/promise";
-import { getDbSsl } from "./config/dbSsl";
+import { getDbTransport } from "./config/dbSsl";
 
 const pools: Record<string, mysql.Pool> = {};
 
@@ -31,7 +31,7 @@ export const getPool = (database: string) => {
             decimalNumbers: true,
             // Plain by default (the database sits on a private Docker network); set DB_SSL=verify
             // when it is reached over a network you do not control, see config/dbSsl.js
-            ssl: getDbSsl("off")
+            ...getDbTransport("off")
         });
 
         console.log(`Created new pool for DB: ${database}`);
