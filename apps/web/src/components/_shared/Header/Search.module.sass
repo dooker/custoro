@@ -45,6 +45,13 @@ $field-height: string.unquote(variables.$button-desktop-height + 'px')
         display: flex
         justify-content: flex-end
 
+    // The field is 30 px high from tablet portrait to landscape: the X (20 px) in its middle there;
+    // from tablet landscape the field is 50 px and Close's own top: 15px centres it
+    @include mixins.until-tablet-landscape
+        @include mixins.for-tablet-portrait-up
+            > svg[viewBox]
+                top: 5px
+
     @include mixins.for-tablet-landscape-up
         flex: 0 0 auto
 
