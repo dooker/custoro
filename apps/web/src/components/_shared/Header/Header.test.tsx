@@ -3,6 +3,13 @@ import { describe, expect, it, vi } from 'vitest';
 import Header from './Header';
 import { pageTitle } from '../../../shared/pageTitle';
 
+// The login Header reads its company from; none unless a test sets one
+const auth = vi.hoisted(() => ({
+    current: undefined as { user: { companyName: string } } | undefined,
+}));
+
+vi.mock('../../../contexts/Auth', () => ({ useOptionalAuth: () => auth.current }));
+
 // Copilot review of PR 46: the company page marked its Save and Switch buttons with a "disabled"
 // class while a request ran, which stops the mouse (pointer-events) but not Enter or Space on a
 // focused button, so a second request could start before the first one answered.
@@ -60,6 +67,17 @@ describe('the browser tab', () => {
 
         page.unmount();
         expect(document.title).toBe('Custoro');
+    });
+
+    it("puts the signed-in user's company between the page and Custoro", () => {
+        auth.current = { user: { companyName: 'Quantum Desk Co.' } };
+        try {
+            render(<Header title="Customers" />);
+
+            expect(document.title).toBe('Customers · Quantum Desk Co. · Custoro');
+        } finally {
+            auth.current = undefined;
+        }
     });
 
     it('leaves out a company that is not known', () => {

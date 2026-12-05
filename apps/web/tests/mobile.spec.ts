@@ -506,10 +506,14 @@ test.describe('the background logo, avatars, the profile and the tab title', () 
             await login({ page, request });
             await page.goto('/customers/1/');
 
-            await expect(page).toHaveTitle(/^Customers · (.+ · )?Custoro$/);
+            // The signed-in company, as the menu shows it (both come from the same login)
+            const company = (await page.getByTestId('company-name').textContent())?.trim();
+
+            expect(company).toBeTruthy();
+            await expect(page).toHaveTitle(`Customers · ${company} · Custoro`);
 
             await page.goto('/profile/');
-            await expect(page).toHaveTitle(/^Profile · (.+ · )?Custoro$/);
+            await expect(page).toHaveTitle(`Profile · ${company} · Custoro`);
         });
     });
 });
