@@ -5,6 +5,8 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 ## Unreleased
 
+## 5.4.1 - 2026-12-05
+
 ### Fixed
 
 - **The keyboard focus stays when the screen turns**: a tablet rotated or a window resized past
