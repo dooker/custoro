@@ -1,7 +1,8 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { useNavigate } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { renderScreen } from '../../../test/renderScreen';
-import { asPhone } from '../../../test/screenWidth';
+import { asPhone, setWidth } from '../../../test/screenWidth';
 import Navigation from './Navigation';
 
 vi.mock('../../../contexts/Auth', () => ({
@@ -12,6 +13,18 @@ vi.mock('../../../contexts/Auth', () => ({
 }));
 
 const openMenu = () => screen.getByRole('button', { name: 'Open the menu' });
+const closeMenu = () => screen.getByRole('button', { name: 'Close the menu' });
+
+// A page change that is not a link in the menu: Back, or the page itself going elsewhere
+const GoBack = () => {
+    const navigate = useNavigate();
+
+    return (
+        <button type="button" onClick={() => navigate('/products/1/')}>
+            Back
+        </button>
+    );
+};
 const menu = () => document.getElementById('main-menu') as HTMLElement;
 
 describe('Navigation on a phone', () => {
@@ -80,7 +93,7 @@ describe('Navigation on a phone', () => {
         expect(page).toHaveAttribute('inert');
         expect(container.querySelector('nav')).not.toHaveAttribute('inert');
 
-        fireEvent.click(screen.getByRole('button', { name: 'Close the menu' }));
+        fireEvent.click(closeMenu());
 
         expect(page).not.toHaveAttribute('inert');
     });
@@ -93,6 +106,55 @@ describe('Navigation on a phone', () => {
 
         expect(openMenu()).toHaveAttribute('aria-expanded', 'false');
         expect(menu()).toHaveAttribute('inert');
+    });
+
+    // Review of PR 50: Back left the menu open over the new page, which Tab could reach
+    it('closes on any page change, Back too, and the page is reachable again', () => {
+        asPhone();
+        renderScreen(
+            <>
+                <Navigation />
+                <GoBack />
+            </>,
+            { path: '/customers/1/', route: '*' }
+        );
+        fireEvent.click(openMenu());
+
+        fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+
+        expect(openMenu()).toHaveAttribute('aria-expanded', 'false');
+        expect(document.body.style.overflow).toBe('');
+        expect(document.querySelectorAll('[inert]:not(#main-menu)')).toHaveLength(0);
+    });
+
+    // Review of PR 50: a page that loaded after the menu opened (a Loader first) was reachable
+    it('keeps out of reach a page that shows up while it is open', async () => {
+        asPhone();
+
+        const { container } = renderScreen(<Navigation />, { path: '/customers/1/', route: '*' });
+
+        fireEvent.click(openMenu());
+
+        const late = document.createElement('main');
+
+        container.appendChild(late);
+        await waitFor(() => expect(late).toHaveAttribute('inert'));
+
+        fireEvent.click(closeMenu());
+
+        expect(late).not.toHaveAttribute('inert');
+    });
+
+    // Review of PR 50: turned to a sidebar and back, a tablet found the menu open again
+    it('stays closed after the screen was wide for a while', () => {
+        phone();
+        fireEvent.click(openMenu());
+
+        setWidth(1024);
+        setWidth(375);
+
+        expect(openMenu()).toHaveAttribute('aria-expanded', 'false');
+        expect(document.body.style.overflow).toBe('');
     });
 });
 

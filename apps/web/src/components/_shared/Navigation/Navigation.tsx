@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import LanguageSelector from './LanguageSelector';
 import { useAuth } from '../../../contexts/Auth';
@@ -43,6 +43,19 @@ const Navigation = () => {
     // noSsr: the real answer on the first render, so a wide screen never starts as a phone
     const wide = useMediaQuery(wideScreen, { noSsr: true });
     const [open, setOpen] = useState(false);
+    const { pathname } = useLocation();
+    const [openPath, setOpenPath] = useState(pathname);
+
+    // Closed by any page change (Back too, not only a link in it), and by a wide screen: turned to
+    // a sidebar and back, a tablet does not find the menu open again over another page
+    if (open && (wide || openPath !== pathname)) {
+        setOpen(false);
+    }
+
+    if (openPath !== pathname) {
+        setOpenPath(pathname);
+    }
+
     const drawerOpen = open && !wide;
     const navRef = useRef<HTMLElement>(null);
     const toggleRef = useRef<HTMLButtonElement>(null);
@@ -67,21 +80,37 @@ const Navigation = () => {
         }
 
         const { overflow } = document.body.style;
-        // Not one that was inert already: it stays so when the menu closes
-        const page = [...(nav.parentElement?.children ?? [])].filter(
-            (element) => element !== nav && !element.hasAttribute('inert')
+        const root = nav.parentElement;
+        // The ones made inert here: not one that was inert already, it stays so when the menu closes
+        const page = new Set<Element>();
+        const hide = (element: Element) => {
+            if (element !== nav && !element.hasAttribute('inert')) {
+                element.setAttribute('inert', '');
+                page.add(element);
+            }
+        };
+        // A page that shows up while the menu is open (its data loaded after a Loader) too
+        const observer = new MutationObserver((changes) =>
+            changes.forEach(({ addedNodes }) =>
+                addedNodes.forEach((node) => node instanceof Element && hide(node))
+            )
         );
 
         document.body.style.overflow = 'hidden';
-        page.forEach((element) => element.setAttribute('inert', ''));
+        [...(root?.children ?? [])].forEach(hide);
+
+        if (root) {
+            observer.observe(root, { childList: true });
+        }
 
         return () => {
+            observer.disconnect();
             document.body.style.overflow = overflow;
             page.forEach((element) => element.removeAttribute('inert'));
         };
     }, [drawerOpen]);
 
-    // A page opened from a link in the menu closes it
+    // A link in the menu closes it, also one to the page already open
     const closeOnLink = (event: MouseEvent<HTMLElement>) => {
         if ((event.target as Element).closest('a')) {
             close();
@@ -124,8 +153,7 @@ const Navigation = () => {
                 aria-controls="main-menu"
                 aria-label={t(drawerOpen ? 'menu.close' : 'menu.open')}
                 data-testid="menu-toggle"
-                // Hidden on a wide screen, where a click would only leave the menu open for a phone
-                onClick={() => setOpen(!wide && !open)}
+                onClick={() => setOpen(!open)}
             >
                 <span />
                 <span />
