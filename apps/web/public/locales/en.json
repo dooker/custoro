@@ -76,6 +76,9 @@
         },
         "newInvoice": "New nr"
     },
+    "invoice": {
+        "singular": "invoice line"
+    },
     "invoices": {
         "singular": "Invoice",
         "plural": "Invoices",
@@ -122,7 +125,8 @@
         }
     },
     "worksheets-per-customer": {
-        "plural": "Worksheets"
+        "plural": "Worksheets",
+        "singular": "worksheet"
     },
     "pdf": {
         "client": "Client",

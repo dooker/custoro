@@ -193,6 +193,25 @@ test.describe('on a phone', () => {
         expect(field.y).toBeGreaterThanOrEqual(button.y + button.height);
         expect(field.width).toBe(button.width);
         expect(field.height).toBe(50);
+
+        // One X to clear it, the app's own: the field hides the one Chrome and Safari draw (issue
+        // 64). The pseudo-element's computed style cannot be read, so its rule is looked up
+        await page.getByTestId('search-input').fill('Orbit');
+        expect(
+            await page
+                .getByTestId('search-input')
+                .evaluate((input) =>
+                    [...document.styleSheets]
+                        .flatMap((sheet) => [...sheet.cssRules])
+                        .some(
+                            (rule) =>
+                                rule instanceof CSSStyleRule &&
+                                rule.selectorText.endsWith('::-webkit-search-cancel-button') &&
+                                input.matches(rule.selectorText.split('::')[0]) &&
+                                rule.style.display === 'none'
+                        )
+                )
+        ).toBe(true);
     });
 
     test('Settings: the sections open as a menu over the form, fields one per row', async ({
