@@ -5,6 +5,8 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 ## Unreleased
 
+## 5.4.4 - 2026-12-05
+
 ### Fixed
 
 - **Database TLS in production without Docker**: with `DB_SSL` left out, as the guide says, the
