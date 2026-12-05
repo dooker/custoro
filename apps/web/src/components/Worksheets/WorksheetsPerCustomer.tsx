@@ -89,10 +89,7 @@ const WorksheetsPerCustomer = () => {
     const showDiscount = !!Number(user?.discount);
     const listKey = [RESOURCE.WORKSHEETS_PER_CUSTOMER];
     const { promptDelete } = useDeleteItem(listKey);
-    const { picked, setPicked, doInvoice, toggleCheckbox } = useWorksheetActions(
-        Number(customerId),
-        listKey
-    );
+    const { picked, setPicked, doInvoice, toggleCheckbox } = useWorksheetActions(listKey);
     const selectedCheckboxes = pickedIds(picked);
 
     const query = useResourceList<WorksheetIF>(

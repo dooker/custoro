@@ -3,7 +3,8 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import './i18n';
 import Loader from './components/_shared/Loader/Loader';
-import { QueryClient, QueryClientConfig, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { queryConfig } from './queryConfig';
 import * as Sentry from '@sentry/react';
 import { scrubSentryPayload } from './utils/sentryScrub';
 import { releaseName } from './utils/buildInfo';
@@ -32,14 +33,6 @@ if (import.meta.env.VITE_SENTRY_DSN) {
         // host that was here sent trace headers to any localhost
     });
 }
-
-const queryConfig: QueryClientConfig = {
-    defaultOptions: {
-        queries: {
-            staleTime: 1000 * 60 * 5,
-        },
-    },
-};
 
 const queryClient = new QueryClient(queryConfig);
 

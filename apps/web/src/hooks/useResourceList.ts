@@ -48,6 +48,9 @@ export const useResourceList = <T>(
         queryFn: () => fetchResourceList<T>(sized(options)),
         // The page shown stays while the next one loads
         placeholderData: keepPreviousData,
+        // Every visit reads the list again, showing the rows it has meanwhile: a change made
+        // elsewhere (an invoice made from worksheets) shows without a reload (issue 57)
+        refetchOnMount: 'always',
         retry: 1,
         enabled: options.limit !== null,
     });
