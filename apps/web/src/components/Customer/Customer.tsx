@@ -39,6 +39,7 @@ const Customer = () => {
         {
             label: 'button.save',
             onClick: () => formRef.current?.submitSave(),
+            keepInView: true,
         },
         {
             label: 'button.goBack',

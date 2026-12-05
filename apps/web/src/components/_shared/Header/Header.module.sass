@@ -1,2 +1,91 @@
+@use "src/assets/stylesheets/variables" as variables
+@use "src/assets/stylesheets/helpers/mixins" as mixins
+@use "sass:math"
+
+// The menu toggle's top in the header band (Navigation.module.sass): the title lines up with it
+$toggle-top: math.div(variables.$header-height - variables.$menu-toggle-size, 2)
+
+// Mobile first: the title next to the menu button, the search and buttons on a row under it when
+// they do not fit beside it; from tablet landscape one row, with the sidebar on the left
+.header
+    flex-wrap: wrap
+    // Its rows from the top: a title alone (Home) sits where it does above buttons (Products)
+    // instead of in the middle of the band's 83px
+    align-content: flex-start
+    gap: variables.$grid variables.$grid-gutter
+    min-height: variables.$header-height
+    box-sizing: border-box
+    padding: $toggle-top variables.$grid-gutter variables.$grid-gutter
+    // With its buttons stacked it is tall on a phone: it scrolls away with the page there, and
+    // stays at the top from tablet portrait, where the buttons are a row
+    position: relative
+
+    // The title leaves room on its left for the menu toggle, on a line with it; the buttons under
+    // it take the whole width
+    h1
+        padding-left: variables.$menu-toggle-size + variables.$grid-gutter
+        font-size: 20px
+        line-height: variables.$menu-toggle-size
+        overflow: hidden
+        text-overflow: ellipsis
+        white-space: nowrap
+        min-width: 0
+
+    @include mixins.for-tablet-portrait-up
+        position: sticky
+
+    @include mixins.for-tablet-landscape-up
+        flex-wrap: nowrap
+        padding: 0 24px
+
+        h1
+            padding-left: 0
+            font-size: 24px
+            line-height: 32px
+
+.actions
+    // Phone: under the title, each button the whole width, one on top of the other; from tablet
+    // portrait a row on the right, beside the title from tablet landscape
+    flex: 1 1 100%
+    flex-direction: column
+    min-width: 0
+
+    @include mixins.for-tablet-portrait-up
+        flex-direction: row
+        align-items: center
+
+    @include mixins.for-tablet-landscape-up
+        flex: 1 0 auto
+
 .wrapper
     position: relative
+
+    // A button with choices under it (Add to invoice) is the whole width too, as the others are
+    @include mixins.for-phone-only
+        > button
+            width: 100%
+
+// A form's Save: on a phone, where the header scrolls away, it stays at the bottom of the screen
+// while the form scrolls, big enough for a thumb; from tablet portrait it is in the header, which
+// stays at the top, as the header's other buttons are (Button.module.sass .large)
+$keep-in-view-height: 48px
+
+.keepInView
+    @include mixins.for-phone-only
+        position: fixed
+        left: variables.$grid-gutter
+        right: variables.$grid-gutter
+        bottom: variables.$grid-gutter
+        z-index: 20
+        display: flex
+        flex-direction: column
+        border-radius: 4px
+        box-shadow: 0 4px 16px rgba(0, 0, 0, .35)
+
+        > button
+            min-height: $keep-in-view-height
+
+// Room under the page for that Save, so it never covers the last field
+:global(#root):has(.keepInView)
+    @include mixins.for-phone-only
+        padding-bottom: $keep-in-view-height + variables.$grid-gutter * 2

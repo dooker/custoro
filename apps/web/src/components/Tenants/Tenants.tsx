@@ -17,12 +17,13 @@ const Tenants = () => {
             columns={[
                 { key: 'id', label: '#', className: 'id' },
                 { key: 'name', label: 'tenants.name', className: 'name' },
-                { key: 'people', label: 'tenants.people', className: 'items' },
-                { key: 'invoices', label: 'tenants.invoices', className: 'items' },
+                { key: 'people', label: 'tenants.people', className: 'items', wideOnly: true },
+                { key: 'invoices', label: 'tenants.invoices', className: 'items', wideOnly: true },
                 {
                     key: 'created',
                     label: 'tenants.created',
                     className: styles.date,
+                    wideOnly: true,
                     render: ({ created }) => String(created).slice(0, 10),
                 },
                 {

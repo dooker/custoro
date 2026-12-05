@@ -33,16 +33,25 @@
             .button + .button
                 margin-left: variables.$grid-gutter
 
-@mixin for-phone-only
-    @media (max-width: 599px)
-        @content
-
+// Mobile first: a rule without one of these is the phone's; these add to it from a width up.
+// From tablet landscape (900px) the menu is a sidebar (wideScreen in variables.ts).
 @mixin for-tablet-portrait-up
     @media (min-width: 600px)
         @content
 
 @mixin for-tablet-landscape-up
     @media (min-width: 900px)
+        @content
+
+// Only where a phone must differ from a shared component's own sizes (Button.module.sass, a
+// table's link): the wider screens keep them as they are instead of copying them back
+@mixin for-phone-only
+    @media (max-width: 599.98px)
+        @content
+
+// The same below tablet landscape, where the menu is a drawer instead of a sidebar
+@mixin until-tablet-landscape
+    @media (max-width: 899.98px)
         @content
 
 @mixin for-desktop-up

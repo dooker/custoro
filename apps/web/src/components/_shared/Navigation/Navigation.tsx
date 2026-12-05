@@ -1,6 +1,9 @@
-import { Link, useNavigate } from 'react-router';
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { Link, useLocation, useNavigate, useNavigationType } from 'react-router';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import LanguageSelector from './LanguageSelector';
 import { useAuth } from '../../../contexts/Auth';
+import { useEscape } from '../../../hooks/useEscape';
 import { useImage } from '../../../hooks/useImage';
 import { NavItem } from './NavItem';
 import Button from '../Form/Button';
@@ -12,7 +15,7 @@ import Home from '../Icons/Home';
 import Settings from '../Icons/Settings';
 import Users from '../Icons/Users';
 import { useSafeTranslation } from '../../../hooks/useSafeTranslation';
-import { endpoint, PATHS, RESOURCE } from '../../../variables';
+import { endpoint, PATHS, RESOURCE, wideScreen } from '../../../variables';
 import { Axios } from '../../../Axios';
 import { getLogoutUrl, revokeSession } from '../../../utils/auth';
 import { useNotification } from '../../../store/notification';
@@ -36,6 +39,105 @@ const Navigation = () => {
     const { logout, user } = useAuth();
     const navigate = useNavigate();
     const { name, avatar, companyName } = user || {};
+    // A phone opens the menu over the whole screen; a wide screen always shows it as a sidebar
+    // noSsr: the real answer on the first render, so a wide screen never starts as a phone
+    const wide = useMediaQuery(wideScreen, { noSsr: true });
+    const [open, setOpen] = useState(false);
+    const { pathname, key } = useLocation();
+    const navigationType = useNavigationType();
+    const [seen, setSeen] = useState({ pathname, key });
+    // Another page, or Back and Forward even to the same page with another query (a list filtered
+    // and not); but not the list under the menu writing the rows that fit into its address, which
+    // replaces the entry (useFitRows)
+    const moved = seen.pathname !== pathname || (seen.key !== key && navigationType === 'POP');
+
+    // Closed by any page change (Back too, not only a link in it), and by a wide screen: turned to
+    // a sidebar and back, a tablet does not find the menu open again over another page
+    if (open && (wide || moved)) {
+        setOpen(false);
+    }
+
+    if (seen.key !== key) {
+        setSeen({ pathname, key });
+    }
+
+    const drawerOpen = open && !wide;
+    const navRef = useRef<HTMLElement>(null);
+    const toggleRef = useRef<HTMLButtonElement>(null);
+    const close = useCallback(() => setOpen(false), []);
+
+    // Escape closes it and gives the focus back to the toggle, which opened it
+    useEscape(
+        drawerOpen,
+        useCallback(() => {
+            setOpen(false);
+            toggleRef.current?.focus();
+        }, [])
+    );
+
+    // Closed on a phone by a link in it, the profile, Back or the toggle: the focus was in the menu,
+    // now out of sight and inert, so it goes to the toggle, which opens it again (as Escape does);
+    // not taken from where it is when it is somewhere on the page
+    const wasOpenRef = useRef(false);
+
+    useEffect(() => {
+        if (wasOpenRef.current && !drawerOpen && !wide) {
+            const focused = document.activeElement;
+
+            if (!focused || focused === document.body || navRef.current?.contains(focused)) {
+                toggleRef.current?.focus();
+            }
+        }
+
+        wasOpenRef.current = drawerOpen;
+    }, [drawerOpen, wide]);
+
+    // Open, the menu is all there is: the page under it (the menu's siblings in #root) neither
+    // scrolls with a swipe nor takes the focus from Tab, and screen readers skip it
+    useEffect(() => {
+        const nav = navRef.current;
+
+        if (!drawerOpen || !nav) {
+            return;
+        }
+
+        const { overflow } = document.body.style;
+        const root = nav.parentElement;
+        // The ones made inert here: not one that was inert already, it stays so when the menu closes
+        const page = new Set<Element>();
+        const hide = (element: Element) => {
+            if (element !== nav && !element.hasAttribute('inert')) {
+                element.setAttribute('inert', '');
+                page.add(element);
+            }
+        };
+        // A page that shows up while the menu is open (its data loaded after a Loader) too
+        const observer = new MutationObserver((changes) =>
+            changes.forEach(({ addedNodes }) =>
+                addedNodes.forEach((node) => node instanceof Element && hide(node))
+            )
+        );
+
+        document.body.style.overflow = 'hidden';
+        [...(root?.children ?? [])].forEach(hide);
+
+        if (root) {
+            observer.observe(root, { childList: true });
+        }
+
+        return () => {
+            observer.disconnect();
+            document.body.style.overflow = overflow;
+            page.forEach((element) => element.removeAttribute('inert'));
+        };
+    }, [drawerOpen]);
+
+    // A link in the menu closes it, also one to the page already open
+    const closeOnLink = (event: MouseEvent<HTMLElement>) => {
+        if ((event.target as Element).closest('a')) {
+            close();
+        }
+    };
 
     // The API ends the session on every device first (the token is still needed for that). The
     // browser forgets the token either way; unless the API confirmed it (it refused, did not answer
@@ -60,11 +162,41 @@ const Navigation = () => {
 
     return (
         <nav
-            className={`grid bg-midnightBlue sticky top-0 h-full row-start-1 row-end-3 ${styles.sidebar}`}
+            className={`bg-midnightBlue h-full row-start-1 row-end-3 ${styles.sidebar} ${drawerOpen ? styles.open : ''}`}
+            aria-label={t('menu.navigation')}
+            ref={navRef}
         >
-            <div className={styles.container}>
+            {/* Three lines that turn into an X: above the open menu, so it closes it too */}
+            <button
+                type="button"
+                className={styles.toggle}
+                ref={toggleRef}
+                aria-expanded={drawerOpen}
+                aria-controls="main-menu"
+                aria-label={t(drawerOpen ? 'menu.close' : 'menu.open')}
+                data-testid="menu-toggle"
+                onClick={() => setOpen(!open)}
+            >
+                <span />
+                <span />
+                <span />
+            </button>
+
+            <div
+                id="main-menu"
+                className={styles.container}
+                // Closed on a phone: out of sight, and out of reach of Tab and screen readers
+                inert={!wide && !drawerOpen}
+                onClick={closeOnLink}
+            >
                 <div>
-                    <div className={styles.profile} onClick={() => navigate(PATHS.PROFILE)}>
+                    <div
+                        className={styles.profile}
+                        onClick={() => {
+                            close();
+                            navigate(PATHS.PROFILE);
+                        }}
+                    >
                         <div className={styles.avatar}>
                             {useImage({
                                 src: avatar && `${endpoint}/uploads/${avatar}`,

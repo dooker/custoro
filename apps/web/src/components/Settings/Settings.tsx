@@ -35,7 +35,13 @@ const SettingsPage = () => {
         queryFn: () => getGeneral({ type: RESOURCE.SETTINGS }),
     });
 
-    const buttons = [{ label: 'button.save', onClick: () => formRef.current?.submitSave() }];
+    const buttons = [
+        {
+            label: 'button.save',
+            onClick: () => formRef.current?.submitSave(),
+            keepInView: true,
+        },
+    ];
 
     if (isLoading) return <Loader />;
 

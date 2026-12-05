@@ -1,6 +1,10 @@
+import { useCallback, useRef, useState, type FocusEvent } from 'react';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import Button from '../_shared/Form/Button';
+import { useOutsideAlerter } from '../../hooks/clickOutside';
+import { useEscape } from '../../hooks/useEscape';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
-import { PATHS } from '../../variables';
+import { PATHS, wideScreen } from '../../variables';
 import { useNavigate } from 'react-router';
 import styles from './Tabs.module.sass';
 
@@ -20,16 +24,86 @@ interface TabsIF {
     setActiveTab: (tab: TabKey) => void;
 }
 
+/**
+ * The settings' sections. Mobile first: below tablet landscape one button shows the section open
+ * and opens the list of them (six tabs in rows looked cramped on a phone); from there a tab each.
+ */
 export const Tabs = ({ doSave, activeTab, setActiveTab }: TabsIF) => {
     const navigate = useNavigate();
     const { t } = useSafeTranslation();
+    const wide = useMediaQuery(wideScreen, { noSsr: true });
+    const [open, setOpen] = useState(false);
+    const pickerRef = useRef<HTMLDivElement>(null);
+    const currentRef = useRef<HTMLButtonElement>(null);
+    const label = (tab: TabKey) => t(`settings.titles.${tab}Settings`);
+
+    // A wide screen shows the tabs: turned back, the list is not found open again
+    if (open && wide) {
+        setOpen(false);
+    }
+
+    // The open list floats over the form: a tap outside it closes it; Escape or a section picked
+    // with the keyboard closes it too, and the focus goes back to the button that opened it (the
+    // focused section's button is gone with the list)
+    const close = useCallback(() => setOpen(false), []);
+    const closeToCurrent = useCallback(() => {
+        setOpen(false);
+        currentRef.current?.focus();
+    }, []);
+
+    useOutsideAlerter({ ref: pickerRef, callback: close });
+    useEscape(open, closeToCurrent);
+
+    // Tab past the last section closes it: it would float over the field that gets the focus
+    const closeOnFocusOut = (event: FocusEvent<HTMLDivElement>) => {
+        if (!pickerRef.current?.contains(event.relatedTarget as Node | null)) {
+            close();
+        }
+    };
 
     const onClick = (tab: TabKey) => {
+        closeToCurrent();
         doSave();
         setActiveTab(tab);
 
         navigate(`${PATHS.SETTINGS}${tab}/`);
     };
+
+    if (!wide) {
+        return (
+            <div className={styles.picker} ref={pickerRef} onBlur={closeOnFocusOut}>
+                <button
+                    type="button"
+                    className={styles.current}
+                    ref={currentRef}
+                    aria-expanded={open}
+                    // Only while it is there
+                    aria-controls={open ? 'settings-sections' : undefined}
+                    data-testid="settings-sections"
+                    onClick={() => setOpen(!open)}
+                >
+                    {label(activeTab ?? tabs.general)}
+                    <span className={styles.chevron} aria-hidden="true" />
+                </button>
+
+                {open && (
+                    <ul id="settings-sections" className={styles.sections}>
+                        {Object.values(tabs).map((tab) => (
+                            <li key={tab}>
+                                <button
+                                    type="button"
+                                    aria-current={activeTab === tab ? 'page' : undefined}
+                                    onClick={() => onClick(tab)}
+                                >
+                                    {label(tab)}
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </div>
+        );
+    }
 
     return (
         <div className={styles.tabButtons}>
@@ -37,7 +111,7 @@ export const Tabs = ({ doSave, activeTab, setActiveTab }: TabsIF) => {
                 <Button
                     key={tab}
                     additionalClassName={activeTab === tab ? 'disabled' : 'secondary'}
-                    text={t(`settings.titles.${tab}Settings`)}
+                    text={label(tab)}
                     onClick={() => onClick(tab)}
                 ></Button>
             ))}
