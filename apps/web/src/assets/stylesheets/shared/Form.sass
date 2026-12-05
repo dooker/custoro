@@ -123,9 +123,6 @@
         + .field:not(.splitter .field)
             padding-top: math.div(variables.$grid, 2)
 
-            svg
-                top: 33px + math.div(variables.$grid, 2)
-
         input + button
             margin-top: math.div(variables.$grid, 2)
 
@@ -147,15 +144,28 @@
     .image-upload
         display: none
 
+    // The eye (and its strike-through) in the box's right end, in the input's own grid cell: it
+    // used to sit a fixed 33 px below the field's top, above the box when the label took two lines
+    // (the profile's current password on a phone)
     .password-field
-        position: relative
+        display: grid
+        grid-template-columns: minmax(0, 1fr)
+
+        label
+            grid-row: 1
+
+        input
+            grid-row: 2
+            grid-column: 1
 
         svg
-            position: absolute
+            grid-row: 2
+            grid-column: 1
+            justify-self: end
+            align-self: center
             height: 30px
             width: 30px
-            right: 10px
-            top: 8px
+            margin-right: 10px
             fill: variables.$wet-asphalt
             cursor: pointer
             user-select: none
@@ -165,9 +175,6 @@
 
             &:hover
                 fill: variables.$black
-
-        label + input ~ svg
-            top: 33px
 
     .ql-editor
         background: color.adjust(variables.$asbestos, $alpha: -0.8)

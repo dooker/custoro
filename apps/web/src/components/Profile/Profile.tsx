@@ -107,26 +107,40 @@ const Profile = () => {
 
             <section className="component customer">
                 <form className="general-form profile" onSubmit={(e) => handleSubmit(e)}>
-                    <Field parent="profile" name="name" value={draft.name} onChange={onChange} />
+                    {/* Two side by side once there is room (issue 65), one under the other on a
+                        phone: the name and email, then the new password and the current one */}
+                    <div className="splitter">
+                        <Field
+                            parent="profile"
+                            name="name"
+                            value={draft.name}
+                            onChange={onChange}
+                        />
 
-                    <Field parent="profile" name="email" value={draft.email} onChange={onChange} />
+                        <Field
+                            parent="profile"
+                            name="email"
+                            value={draft.email}
+                            onChange={onChange}
+                        />
 
-                    <Field
-                        key={`password-${passwordFieldsKey}`}
-                        parent="profile"
-                        name="password"
-                        onChange={onChange}
-                        type="password"
-                    />
+                        <Field
+                            key={`password-${passwordFieldsKey}`}
+                            parent="profile"
+                            name="password"
+                            onChange={onChange}
+                            type="password"
+                        />
 
-                    <Field
-                        key={`currentPassword-${passwordFieldsKey}`}
-                        parent="profile"
-                        name="currentPassword"
-                        onChange={onChange}
-                        type="password"
-                        autoComplete="current-password"
-                    />
+                        <Field
+                            key={`currentPassword-${passwordFieldsKey}`}
+                            parent="profile"
+                            name="currentPassword"
+                            onChange={onChange}
+                            type="password"
+                            autoComplete="current-password"
+                        />
+                    </div>
 
                     <Field
                         parent="profile"
