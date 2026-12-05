@@ -360,4 +360,30 @@ test.describe('on a wide screen', () => {
         await expect(toggle(page)).toBeHidden();
         expect((await menu(page).boundingBox())?.width).toBe(200);
     });
+
+    // A window resized (a tablet turned) past 900 px with the focus in the menu or on the settings'
+    // sections: the focused element went with its layout, the focus was nowhere
+    test('a resize past the breakpoint keeps the focus in the menu and the sections', async ({
+        page,
+        request,
+    }) => {
+        await login({ page, request });
+        await page.goto('/customers/1/');
+
+        await page.getByTestId('main-link-products').focus();
+        await page.setViewportSize(phone);
+        await expect(toggle(page)).toBeFocused();
+
+        await page.setViewportSize(desktop);
+        // The toggle is hidden there: the sidebar's link to the page open
+        await expect(page.getByTestId('main-link-customers')).toBeFocused();
+
+        await page.goto('/settings/pdf/');
+        await page.getByRole('button', { name: 'Pdf settings' }).focus();
+        await page.setViewportSize(phone);
+        await expect(page.getByTestId('settings-sections')).toBeFocused();
+
+        await page.setViewportSize(desktop);
+        await expect(page.getByRole('button', { name: 'Pdf settings' })).toBeFocused();
+    });
 });

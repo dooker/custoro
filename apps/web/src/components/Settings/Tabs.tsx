@@ -3,6 +3,7 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 import Button from '../_shared/Form/Button';
 import { useOutsideAlerter } from '../../hooks/clickOutside';
 import { useEscape } from '../../hooks/useEscape';
+import { useFocusOnLayoutChange } from '../../hooks/useFocusOnLayoutChange';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import { PATHS, wideScreen } from '../../variables';
 import { useNavigate } from 'react-router';
@@ -35,6 +36,7 @@ export const Tabs = ({ doSave, activeTab, setActiveTab }: TabsIF) => {
     const [open, setOpen] = useState(false);
     const pickerRef = useRef<HTMLDivElement>(null);
     const currentRef = useRef<HTMLButtonElement>(null);
+    const tabsRef = useRef<HTMLDivElement>(null);
     const label = (tab: TabKey) => t(`settings.titles.${tab}Settings`);
 
     // A wide screen shows the tabs: turned back, the list is not found open again
@@ -50,6 +52,20 @@ export const Tabs = ({ doSave, activeTab, setActiveTab }: TabsIF) => {
         setOpen(false);
         currentRef.current?.focus();
     }, []);
+
+    // Turned past the breakpoint with the focus on a section: on the open section's tab, or on the
+    // button that shows it
+    useFocusOnLayoutChange({
+        matches: wide,
+        inside: (focused) =>
+            !!pickerRef.current?.contains(focused) || !!tabsRef.current?.contains(focused),
+        target: () =>
+            wide
+                ? tabsRef.current?.querySelectorAll('button')[
+                      Object.values(tabs).indexOf(activeTab ?? tabs.general)
+                  ]
+                : currentRef.current,
+    });
 
     useOutsideAlerter({ ref: pickerRef, callback: close });
     useEscape(open, closeToCurrent);
@@ -106,7 +122,7 @@ export const Tabs = ({ doSave, activeTab, setActiveTab }: TabsIF) => {
     }
 
     return (
-        <div className={styles.tabButtons}>
+        <div className={styles.tabButtons} ref={tabsRef}>
             {Object.values(tabs).map((tab) => (
                 <Button
                     key={tab}
