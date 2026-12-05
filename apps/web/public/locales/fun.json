@@ -76,6 +76,9 @@
         },
         "newInvoice": "New nr"
     },
+    "invoice": {
+        "singular": "invoice line"
+    },
     "invoices": {
         "singular": "Invoice",
         "plural": "Invoices",
@@ -110,7 +113,8 @@
         "sent": "Carrier pigeon delivered"
     },
     "worksheets-per-customer": {
-        "plural": "Worksheets"
+        "plural": "Worksheets",
+        "singular": "worksheet"
     },
     "profile": {
         "singular": "Profile",
