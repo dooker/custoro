@@ -59,7 +59,8 @@ services:
             DB_USERNAME: ${DB_USERNAME}
             DB_PASSWORD: ${DB_PASSWORD}
             DB_NAME: ${DB_NAME:-custoro}
-            DB_SSL: ${DB_SSL:-}
+            # The database is on this private network; set DB_SSL=verify only for one elsewhere
+            DB_SSL: ${DB_SSL:-off}
             APP_ORIGIN: ${APP_ORIGIN:?set APP_ORIGIN in .env}
             JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
             JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-24h}
