@@ -6,6 +6,14 @@
     // TODO [KAN-153]  !important to oweride the styles from the general-table class
     justify-content: flex-end !important
     display: flex
+    // The buttons, and under them when the invoice was last emailed; !important as above, over
+    // .component header's row
+    flex-direction: column !important
+    align-items: stretch !important
+    gap: 8px
+
+    @include mixins.for-tablet-portrait-up
+        align-items: flex-end !important
 
 .actions
     // Mobile first: on a phone each button the whole width, one on top of the other; a row on
@@ -24,9 +32,14 @@
         width: auto
 
 .sent
+    // Centred under the full-width buttons of a phone, under the row's right end from tablet
+    // portrait
     align-self: center
     font-size: 0.9em
     opacity: 0.8
+
+    @include mixins.for-tablet-portrait-up
+        align-self: flex-end
 
 .zBoost
     // TODO [KAN-153]  !important to oweride the styles from the general-table class
