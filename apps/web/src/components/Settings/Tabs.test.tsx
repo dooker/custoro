@@ -93,6 +93,7 @@ describe('Settings sections on a phone', () => {
         fireEvent.click(current());
 
         fireEvent.pointerDown(document.body);
+        fireEvent.pointerUp(document.body);
 
         expect(current()).toHaveAttribute('aria-expanded', 'false');
         expect(current()).not.toHaveFocus();
