@@ -5,8 +5,6 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 ## Unreleased
 
-## 5.4.2 - 2026-12-05
-
 ### Fixed
 
 - **A new invoice shows in the invoice list at once**: worksheets added to a new invoice, then the
