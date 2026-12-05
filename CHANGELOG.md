@@ -15,7 +15,7 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 ### Changed
 
-- **API dependencies: minor and patch updates** (Sentry 11.21, mysql2 3.26, nodemailer 10.6.2,
+- **API dependencies: minor and patch updates** (Sentry 11.22, mysql2 3.26, nodemailer 10.6.2,
   ESLint 10.16, globals 17.15). Nothing else changes for users
 
 ## 5.4.2 - 2026-12-05
