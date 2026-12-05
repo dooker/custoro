@@ -69,12 +69,6 @@ export const Actions = ({ markAsPaid, draft }: ActionsIF) => {
 
                 <PdfButton isDisabled={isDisabled} draft={draft} onToggle={setPdfDropdownOpen} />
 
-                {draft.hash && sentDate && (
-                    <span className={styles.sent} data-testid="invoice-sent">
-                        {t('invoices.sent')} {formatDateTime(sentDate)}
-                    </span>
-                )}
-
                 {draft.hash && (
                     <Button
                         additionalClassName="primary large"
@@ -85,6 +79,13 @@ export const Actions = ({ markAsPaid, draft }: ActionsIF) => {
                     ></Button>
                 )}
             </div>
+
+            {/* Under all the buttons, not between PDF and Send (issue 58) */}
+            {draft.hash && sentDate && (
+                <span className={styles.sent} data-testid="invoice-sent">
+                    {t('invoices.sent')} {formatDateTime(sentDate)}
+                </span>
+            )}
         </header>
     );
 };

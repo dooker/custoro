@@ -7,7 +7,12 @@ import { PATHS, widgetSize } from '../../variables';
 import Home from './Home';
 
 vi.mock('../../Axios', () => ({ Axios: { get: vi.fn() } }));
-vi.mock('../../contexts/Auth', () => ({ useAuth: () => ({ user: { discount: 0 } }) }));
+// The page header reads the company for the tab title through useOptionalAuth
+vi.mock('../../contexts/Auth', () => {
+    const auth = { user: { discount: 0 } };
+
+    return { useAuth: () => auth, useOptionalAuth: () => auth };
+});
 
 beforeEach(() => {
     vi.resetAllMocks();

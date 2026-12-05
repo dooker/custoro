@@ -5,6 +5,23 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 ## Unreleased
 
+## 5.4.5 - 2026-12-05
+
+### Changed
+
+- **Five small fixes to how Custoro looks** (issues 69, 62, 58, 66, 65):
+  - the faint logo in the bottom corner is half a phone's width instead of covering most of it
+  - avatars are centred circles, in the menu and in the users list (a wide photo was squeezed)
+  - an invoice says when it was emailed under all its buttons, not between PDF and Send email
+  - the browser tab names the page and the company, e.g. "Invoice #28572 · Quantum Desk Co. ·
+    Custoro", instead of only "Custoro"
+  - the profile shows its fields two side by side on a wider screen
+
+### Fixed
+
+- **The eye that shows a password sat above its box** when the field's label took two lines (the
+  profile's current password on a phone); it is now inside the box
+
 ## 5.4.4 - 2026-12-05
 
 ### Fixed

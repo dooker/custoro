@@ -58,11 +58,15 @@ html,
         @include mixins.for-tablet-landscape-up
             grid-template-columns: variables.$sidebar-width minmax(0, 1fr)
 
+    // The faint logo in the bottom corner: half the width of a phone (it covered most of its
+    // screen, issue 69), growing with the screen up to its own 542 px
     > svg
         position: absolute
         fill: #dddddd
         bottom: 0
         right: 0
+        width: min(55vw, 542px)
+        height: auto
         filter: blur(1px)
 
 body

@@ -141,6 +141,16 @@ $toggle-size: variables.$menu-toggle-size
         @include mixins.for-tablet-landscape-up
             padding: 0 variables.$grid-gutter
 
+    // A circle, the picture's middle filling it whatever its shape (issue 62: a wide photo was
+    // squeezed into a flat rectangle)
+    .avatar img
+        display: block
+        width: 40px
+        height: 40px
+        border-radius: 50%
+        object-fit: cover
+        object-position: center
+
     // The person's name and, under it, their company's
     .who
         display: grid
@@ -154,10 +164,6 @@ $toggle-size: variables.$menu-toggle-size
             white-space: nowrap
             overflow: hidden
             text-overflow: ellipsis
-
-        svg.avatar
-            border-radius: 100px
-            border: 2px solid currentColor
 
     svg
         fill: currentColor

@@ -74,3 +74,22 @@ describe('sending an invoice', () => {
         expect(client.getQueryData<InvoiceIF>(key)?.sentDate).toBe('2026-10-01T10:00:00.000Z');
     });
 });
+
+// Issue 58: the date stood between PDF and Send email, as if it belonged to one of them
+describe('when the invoice was emailed', () => {
+    it('stands under all the buttons, not between them', () => {
+        const client = new QueryClient();
+
+        client.setQueryData(key, { ...invoice, sentDate: '2026-11-08T07:30:00.000Z' });
+        open(client);
+
+        const sent = screen.getByTestId('invoice-sent');
+
+        for (const button of screen.getAllByRole('button')) {
+            expect(button.compareDocumentPosition(sent) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+                Node.DOCUMENT_POSITION_FOLLOWING
+            );
+            expect(button.parentElement?.contains(sent)).toBe(false);
+        }
+    });
+});

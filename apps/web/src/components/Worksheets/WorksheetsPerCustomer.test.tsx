@@ -7,7 +7,12 @@ import { resizeTo, windowFor } from '../../test/fitWindow';
 import WorksheetsPerCustomer from './WorksheetsPerCustomer';
 
 vi.mock('../../Axios', () => ({ Axios: { get: vi.fn(), put: vi.fn(), post: vi.fn() } }));
-vi.mock('../../contexts/Auth', () => ({ useAuth: () => ({ user: { discount: 0 } }) }));
+// The page header reads the company for the tab title through useOptionalAuth
+vi.mock('../../contexts/Auth', () => {
+    const auth = { user: { discount: 0 } };
+
+    return { useAuth: () => auth, useOptionalAuth: () => auth };
+});
 
 interface Params {
     page: number;

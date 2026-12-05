@@ -1,9 +1,12 @@
+import { useEffect } from 'react';
 import { ConditionalWrapper } from '../../../utils/_helpers';
+import { useOptionalAuth } from '../../../contexts/Auth';
 import { useSafeTranslation } from '../../../hooks/useSafeTranslation';
 import { Search } from './Search';
 import Button from '../Form/Button';
 import type { HeaderButtonIF, HeaderIF } from '../../../types/header';
 import styles from './Header.module.sass';
+import { pageTitle, productName } from '../../../shared/pageTitle';
 
 /**
  * The page's title and buttons. Every page renders its own, so nothing else on the screen (the
@@ -11,6 +14,16 @@ import styles from './Header.module.sass';
  */
 const Header = ({ title, buttons = [], search }: HeaderIF) => {
     const { t } = useSafeTranslation();
+    const companyName = useOptionalAuth()?.user?.companyName;
+
+    // Back to the product's name when the page goes (the login page has no header)
+    useEffect(() => {
+        document.title = pageTitle(title, companyName);
+
+        return () => {
+            document.title = productName;
+        };
+    }, [title, companyName]);
 
     // A form's Save stays in view on a phone while the form scrolls (Header.module.sass)
     const renderButton = (
