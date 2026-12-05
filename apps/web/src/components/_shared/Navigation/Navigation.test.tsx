@@ -25,6 +25,28 @@ const GoBack = () => {
         </button>
     );
 };
+// The same list filtered, then Back to it unfiltered; and a list that writes the rows that fit
+// into its address (useFitRows), which replaces the entry: the page stays the same
+const ListHistory = () => {
+    const navigate = useNavigate();
+
+    return (
+        <>
+            <button type="button" onClick={() => navigate('/customers/1/?q=Orbit')}>
+                Filter
+            </button>
+            <button type="button" onClick={() => navigate(-1)}>
+                History back
+            </button>
+            <button
+                type="button"
+                onClick={() => navigate('/customers/1/?size=12', { replace: true })}
+            >
+                Fit
+            </button>
+        </>
+    );
+};
 const menu = () => document.getElementById('main-menu') as HTMLElement;
 
 describe('Navigation on a phone', () => {
@@ -125,6 +147,42 @@ describe('Navigation on a phone', () => {
         expect(openMenu()).toHaveAttribute('aria-expanded', 'false');
         expect(document.body.style.overflow).toBe('');
         expect(document.querySelectorAll('[inert]:not(#main-menu)')).toHaveLength(0);
+    });
+
+    // Copilot review of PR 50: Back from a filtered list to the same list left the menu open
+    it('closes on Back that changes only the query', () => {
+        asPhone();
+        renderScreen(
+            <>
+                <Navigation />
+                <ListHistory />
+            </>,
+            { path: '/customers/1/', route: '*' }
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'Filter' }));
+        fireEvent.click(openMenu());
+
+        fireEvent.click(screen.getByRole('button', { name: 'History back' }));
+
+        expect(openMenu()).toHaveAttribute('aria-expanded', 'false');
+        expect(document.querySelectorAll('[inert]:not(#main-menu)')).toHaveLength(0);
+    });
+
+    // The list under it writing its rows into the address is not a page change
+    it('stays open when the page under it only rewrites its query', () => {
+        asPhone();
+        renderScreen(
+            <>
+                <Navigation />
+                <ListHistory />
+            </>,
+            { path: '/customers/1/', route: '*' }
+        );
+        fireEvent.click(openMenu());
+
+        fireEvent.click(screen.getByRole('button', { name: 'Fit' }));
+
+        expect(closeMenu()).toHaveAttribute('aria-expanded', 'true');
     });
 
     // Review of PR 50: a page that loaded after the menu opened (a Loader first) was reachable

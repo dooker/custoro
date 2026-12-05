@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate, useNavigationType } from 'react-router';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import LanguageSelector from './LanguageSelector';
 import { useAuth } from '../../../contexts/Auth';
@@ -43,17 +43,22 @@ const Navigation = () => {
     // noSsr: the real answer on the first render, so a wide screen never starts as a phone
     const wide = useMediaQuery(wideScreen, { noSsr: true });
     const [open, setOpen] = useState(false);
-    const { pathname } = useLocation();
-    const [openPath, setOpenPath] = useState(pathname);
+    const { pathname, key } = useLocation();
+    const navigationType = useNavigationType();
+    const [seen, setSeen] = useState({ pathname, key });
+    // Another page, or Back and Forward even to the same page with another query (a list filtered
+    // and not); but not the list under the menu writing the rows that fit into its address, which
+    // replaces the entry (useFitRows)
+    const moved = seen.pathname !== pathname || (seen.key !== key && navigationType === 'POP');
 
     // Closed by any page change (Back too, not only a link in it), and by a wide screen: turned to
     // a sidebar and back, a tablet does not find the menu open again over another page
-    if (open && (wide || openPath !== pathname)) {
+    if (open && (wide || moved)) {
         setOpen(false);
     }
 
-    if (openPath !== pathname) {
-        setOpenPath(pathname);
+    if (seen.key !== key) {
+        setSeen({ pathname, key });
     }
 
     const drawerOpen = open && !wide;
