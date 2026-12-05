@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import Button from '../_shared/Form/Button';
+import { useOutsideAlerter } from '../../hooks/clickOutside';
+import { useEscape } from '../../hooks/useEscape';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import { PATHS, wideScreen } from '../../variables';
 import { useNavigate } from 'react-router';
@@ -32,36 +34,23 @@ export const Tabs = ({ doSave, activeTab, setActiveTab }: TabsIF) => {
     const wide = useMediaQuery(wideScreen, { noSsr: true });
     const [open, setOpen] = useState(false);
     const pickerRef = useRef<HTMLDivElement>(null);
+    const currentRef = useRef<HTMLButtonElement>(null);
     const label = (tab: TabKey) => t(`settings.titles.${tab}Settings`);
 
-    // The open list floats over the form: a tap outside it or Escape closes it
-    useEffect(() => {
-        if (!open) {
-            return;
-        }
+    // The open list floats over the form: a tap outside it closes it; Escape or a section picked
+    // with the keyboard closes it too, and the focus goes back to the button that opened it (the
+    // focused section's button is gone with the list)
+    const close = useCallback(() => setOpen(false), []);
+    const closeToCurrent = useCallback(() => {
+        setOpen(false);
+        currentRef.current?.focus();
+    }, []);
 
-        const onPointer = (event: PointerEvent) => {
-            if (!pickerRef.current?.contains(event.target as Node)) {
-                setOpen(false);
-            }
-        };
-        const onKey = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                setOpen(false);
-            }
-        };
-
-        document.addEventListener('pointerdown', onPointer);
-        document.addEventListener('keydown', onKey);
-
-        return () => {
-            document.removeEventListener('pointerdown', onPointer);
-            document.removeEventListener('keydown', onKey);
-        };
-    }, [open]);
+    useOutsideAlerter({ ref: pickerRef, callback: close });
+    useEscape(open, closeToCurrent);
 
     const onClick = (tab: TabKey) => {
-        setOpen(false);
+        closeToCurrent();
         doSave();
         setActiveTab(tab);
 
@@ -74,6 +63,7 @@ export const Tabs = ({ doSave, activeTab, setActiveTab }: TabsIF) => {
                 <button
                     type="button"
                     className={styles.current}
+                    ref={currentRef}
                     aria-expanded={open}
                     aria-controls="settings-sections"
                     data-testid="settings-sections"
