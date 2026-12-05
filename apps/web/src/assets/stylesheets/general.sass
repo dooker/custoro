@@ -28,7 +28,7 @@ html,
         position: absolute
         z-index: 20
         top: 41px
-        left: 60px
+        left: variables.$menu-toggle-size + variables.$grid-gutter
         transform: translateY(-50%)
         font-size: min(16vw, 128px)
         font-weight: 900
@@ -37,8 +37,7 @@ html,
         pointer-events: none
 
         @include mixins.for-tablet-landscape-up
-            left: 250px
-            font-size: 128px
+            left: variables.$sidebar-width + 50px
 
     // Fields side by side once there is room; one under the other on a phone
     .splitter
@@ -57,7 +56,7 @@ html,
         grid-template-rows: minmax(variables.$header-height, min-content) 1fr
 
         @include mixins.for-tablet-landscape-up
-            grid-template-columns: 200px minmax(0, 1fr)
+            grid-template-columns: variables.$sidebar-width minmax(0, 1fr)
 
     > svg
         position: absolute

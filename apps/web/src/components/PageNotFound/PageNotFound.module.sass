@@ -9,8 +9,8 @@
     // The story above the picture on a phone, beside it from tablet portrait
     display: grid
     grid-template-columns: minmax(0, 1fr)
+    align-items: center
+    line-height: 22px
 
     @include mixins.for-tablet-portrait-up
         grid-template-columns: 1fr 1fr
-    align-items: center
-    line-height: 22px

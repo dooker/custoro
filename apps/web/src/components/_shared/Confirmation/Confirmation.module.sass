@@ -27,15 +27,15 @@ button.cancel
     flex: 1 0 auto
     width: 100%
     margin: 0 !important
-
-    @include mixins.for-tablet-portrait-up
-        flex: 1 0 50%
-        width: auto
     border: none
     background: none
     height: 50px
     font-size: 18px
     cursor: pointer
+
+    @include mixins.for-tablet-portrait-up
+        flex: 1 0 50%
+        width: auto
 
     &.confirm
         background: rgba(variables.$nephritis, 0.7)

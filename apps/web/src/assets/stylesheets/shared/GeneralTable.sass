@@ -66,10 +66,8 @@
 
         // A phone keeps a long code short ("B-mwfz…") so the name keeps its room
         &.link.id > a
-            max-width: 6rem
-
-            @include mixins.for-tablet-portrait-up
-                max-width: 20rem
+            @include mixins.for-phone-only
+                max-width: 6rem
 
         &.link:first-of-type > a
             padding-left: variables.$grid-gutter

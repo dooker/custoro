@@ -2,8 +2,8 @@
 @use "src/assets/stylesheets/helpers/mixins" as mixins
 @use "sass:math"
 
-$sidebar-width: 200px
-$toggle-size: 44px
+$sidebar-width: variables.$sidebar-width
+$toggle-size: variables.$menu-toggle-size
 
 // Mobile first: on a phone the menu opens over the whole screen from the toggle in the header's
 // corner; from tablet landscape (900px) it is the sidebar the page sits next to
@@ -184,25 +184,17 @@ $toggle-size: 44px
             width: 16px
             fill: currentColor
 
-    // A phone's menu: rows big enough to tap; the sidebar keeps its compact ones
-    div.profile + .menu li
-        a
-            font-size: 18px
-            padding: 14px 20px
-            gap: 14px
-            align-items: center
-
-        svg
-            width: 20px
-
-        @include mixins.for-tablet-landscape-up
+    // The drawer's menu: rows big enough to tap; the sidebar keeps its compact ones above
+    @include mixins.until-tablet-landscape
+        div.profile + .menu li
             a
-                font-size: 14px
-                padding: variables.$grid variables.$grid-gutter
-                gap: 10px
+                font-size: 18px
+                padding: 14px 20px
+                gap: 14px
+                align-items: center
 
             svg
-                width: 16px
+                width: 20px
 
     div.profile + ul,
     .menu

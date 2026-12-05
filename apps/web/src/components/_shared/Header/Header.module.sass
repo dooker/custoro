@@ -1,6 +1,9 @@
 @use "src/assets/stylesheets/variables" as variables
 @use "src/assets/stylesheets/helpers/mixins" as mixins
-@use "sass:string"
+@use "sass:math"
+
+// The menu toggle's top in the header band (Navigation.module.sass): the title lines up with it
+$toggle-top: math.div(variables.$header-height - variables.$menu-toggle-size, 2)
 
 // Mobile first: the title next to the menu button, the search and buttons on a row under it when
 // they do not fit beside it; from tablet landscape one row, with the sidebar on the left
@@ -12,22 +15,21 @@
     gap: variables.$grid variables.$grid-gutter
     min-height: variables.$header-height
     box-sizing: border-box
-    padding: 20px variables.$grid-gutter variables.$grid-gutter
+    padding: $toggle-top variables.$grid-gutter variables.$grid-gutter
+    // With its buttons stacked it is tall on a phone: it scrolls away with the page there, and
+    // stays at the top from tablet portrait, where the buttons are a row
+    position: relative
 
-    // The title leaves room for the menu toggle (Navigation: 44px, 20px from the top) on its left;
-    // the buttons under it take the whole width
+    // The title leaves room on its left for the menu toggle, on a line with it; the buttons under
+    // it take the whole width
     h1
-        padding-left: 56px
+        padding-left: variables.$menu-toggle-size + variables.$grid-gutter
         font-size: 20px
-        line-height: 44px
+        line-height: variables.$menu-toggle-size
         overflow: hidden
         text-overflow: ellipsis
         white-space: nowrap
         min-width: 0
-
-    // With its buttons stacked it is tall on a phone: it scrolls away with the page there, and
-    // stays at the top from tablet portrait, where the buttons are a row
-    position: relative
 
     @include mixins.for-tablet-portrait-up
         position: sticky
@@ -46,7 +48,6 @@
     // portrait a row on the right, beside the title from tablet landscape
     flex: 1 1 100%
     flex-direction: column
-    align-items: stretch
     min-width: 0
 
     @include mixins.for-tablet-portrait-up
@@ -60,37 +61,26 @@
     position: relative
 
 // A form's Save: on a phone, where the header scrolls away, it stays at the bottom of the screen
-// while the form scrolls; from tablet portrait it is in the header, which stays at the top
+// while the form scrolls, big enough for a thumb; from tablet portrait it is in the header, which
+// stays at the top, as the header's other buttons are (Button.module.sass .large)
+$keep-in-view-height: 48px
+
 .keepInView
-    position: fixed
-    left: variables.$grid-gutter
-    right: variables.$grid-gutter
-    bottom: variables.$grid-gutter
-    z-index: 20
-    display: flex
-    flex-direction: column
-    border-radius: 4px
-    box-shadow: 0 4px 16px rgba(0, 0, 0, .35)
-
-    // Big enough for a thumb
-    > button
-        min-height: 48px
-
-    // Back to the header buttons' own heights (Button.module.sass .large)
-    @include mixins.for-tablet-portrait-up
-        position: static
-        box-shadow: none
+    @include mixins.for-phone-only
+        position: fixed
+        left: variables.$grid-gutter
+        right: variables.$grid-gutter
+        bottom: variables.$grid-gutter
+        z-index: 20
+        display: flex
+        flex-direction: column
+        border-radius: 4px
+        box-shadow: 0 4px 16px rgba(0, 0, 0, .35)
 
         > button
-            min-height: string.unquote(variables.$button-default-height + 'px')
-
-    @include mixins.for-tablet-landscape-up
-        > button
-            min-height: string.unquote(variables.$button-desktop-height + 'px')
+            min-height: $keep-in-view-height
 
 // Room under the page for that Save, so it never covers the last field
 :global(#root):has(.keepInView)
-    padding-bottom: 48px + variables.$grid-gutter * 2
-
-    @include mixins.for-tablet-portrait-up
-        padding-bottom: 0
+    @include mixins.for-phone-only
+        padding-bottom: $keep-in-view-height + variables.$grid-gutter * 2
