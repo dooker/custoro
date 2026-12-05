@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { endpoint } from '../../../variables';
 import {
     cellText,
+    columnClass,
     fitRows,
     maxRows,
     minRows,
@@ -327,5 +328,29 @@ describe('tabStopColumn', () => {
     it('is the first column when none has a heading', () => {
         expect(tabStopColumn([{ key: 'a' }, { key: 'b' }])).toBe(0);
         expect(tabStopColumn([])).toBe(0);
+    });
+
+    // A phone hides it: Tab could not reach the row (a customer's worksheets, code then name)
+    it('skips a column a phone does not show', () => {
+        expect(
+            tabStopColumn([
+                { key: 'code', label: '#', wideOnly: true },
+                { key: 'name', label: 'worksheets.form.products' },
+            ])
+        ).toBe(1);
+    });
+});
+
+describe('columnClass', () => {
+    it('adds wide-only to a column a phone does not show', () => {
+        expect(columnClass({ key: 'unit', className: 'items', wideOnly: true })).toBe(
+            'items wide-only'
+        );
+        expect(columnClass({ key: 'role', wideOnly: true })).toBe('wide-only');
+    });
+
+    it('is the own class alone, or none', () => {
+        expect(columnClass({ key: 'id', className: 'id' })).toBe('id');
+        expect(columnClass({ key: 'name' })).toBeUndefined();
     });
 });

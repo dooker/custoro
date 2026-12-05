@@ -25,12 +25,13 @@ export const productColumns = (showDiscount: boolean): ColumnIF<ProductIF>[] => 
               {
                   key: 'discountPrice',
                   label: 'products.form.discountPrice',
-                  className: 'items wide-only',
+                  className: 'items',
+                  wideOnly: true,
                   render: ({ discountPrice }: ProductIF) => formatPrice(discountPrice ?? 0),
               },
           ]
         : []),
-    { key: 'unit', label: 'products.form.unit', className: 'items wide-only' },
+    { key: 'unit', label: 'products.form.unit', className: 'items', wideOnly: true },
 ];
 
 export const productHref = ({ id }: ProductIF, page = 1) => `${PATHS.PRODUCT}${page}/${id}/`;

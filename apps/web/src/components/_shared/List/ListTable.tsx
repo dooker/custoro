@@ -1,7 +1,14 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useSafeTranslation } from '../../../hooks/useSafeTranslation';
-import { cellText, rowClass, tableClass, tabStopColumn, type ColumnIF } from './listLogic';
+import {
+    cellText,
+    columnClass,
+    rowClass,
+    tableClass,
+    tabStopColumn,
+    type ColumnIF,
+} from './listLogic';
 import '@css/shared/GeneralTable.sass';
 
 export type { ColumnIF };
@@ -41,9 +48,9 @@ const ListTable = <T,>({
         <table className={tableClass(className, compact)}>
             <thead>
                 <tr>
-                    {columns.map(({ key, label, className: cellClass }) => (
-                        <th key={key} className={cellClass}>
-                            {label ? t(label) : ''}
+                    {columns.map((column) => (
+                        <th key={column.key} className={columnClass(column)}>
+                            {column.label ? t(column.label) : ''}
                         </th>
                     ))}
                     {actions && <th className="actions">{actionsHead}</th>}
@@ -55,7 +62,9 @@ const ListTable = <T,>({
 
                     return (
                         <tr key={rowKey(row)} className={rowClass(rowClassName?.(row))}>
-                            {columns.map(({ key, className: cellClass, render }, index) => {
+                            {columns.map((column, index) => {
+                                const { key, render } = column;
+                                const cellClass = columnClass(column);
                                 const content = render ? render(row) : cellText(row, key);
 
                                 return href ? (

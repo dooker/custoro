@@ -18,6 +18,9 @@ export interface ColumnIF<T> {
     // A text key (or plain text such as "#") for the column head
     label?: string;
     className?: string;
+    // Only from tablet portrait: a column that adds detail (a second price, a unit, counts) is left
+    // out on a phone, where the number, the name and the actions need the room
+    wideOnly?: boolean;
     // The cell; without it the row's field of the same key
     render?: (row: T) => ReactNode;
 }
@@ -191,9 +194,14 @@ export const resolveColumns = <T>(columns: Columns<T>, rows: T[]): ColumnIF<T>[]
  */
 export const tabStopColumn = <T>(columns: ColumnIF<T>[]): number =>
     Math.max(
-        columns.findIndex(({ label }) => !!label),
+        // Never a column a phone does not show: its link could not take the focus there
+        columns.findIndex(({ label, wideOnly }) => !!label && !wideOnly),
         0
     );
+
+/** A column's cells: its own class, and wide-only for one a phone leaves out (GeneralTable.sass) */
+export const columnClass = <T>({ className, wideOnly }: ColumnIF<T>): string | undefined =>
+    [className, wideOnly ? 'wide-only' : ''].filter(Boolean).join(' ') || undefined;
 
 /** A cell without its own render: the row's field as text, nothing for a missing one */
 export const cellText = <T>(row: T, key: string): string => {
