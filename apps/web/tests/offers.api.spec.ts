@@ -224,6 +224,25 @@ test('an offer made into an invoice keeps its lines, so nothing is added that is
     expect((await getInvoice(offer.id)).items).toEqual(before.items);
 });
 
+test('an offer made into an invoice keeps its customer as it was sent', async () => {
+    const offer = await makeOffer();
+
+    await call('post', `/invoice/from-offer/${offer.id}`);
+    expect(
+        await call('put', `/customer/${offer.customer}`, {
+            name: `Renamed ${unique}`,
+            vatNumber: 'DE123456789',
+            paymentPeriod: 30,
+        })
+    ).toMatchObject({ success: true });
+
+    expect(await getInvoice(offer.id)).toMatchObject({
+        customerName: `Offer ${unique}`,
+        customerVatNumber: '',
+        customerPaymentPeriod: 14,
+    });
+});
+
 test('an invoice made from an offer stays an invoice, so it is not made into one again', async () => {
     const offer = await makeOffer();
     const made = await call('post', `/invoice/from-offer/${offer.id}`);

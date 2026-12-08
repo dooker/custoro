@@ -75,7 +75,11 @@ describe("POST /invoice/from-offer/:id", () => {
             testCaller.tenantId,
             99
         ]);
-        expect(fake.statements(/SET invoiced_as = \?/)[0].params).toEqual([
+        // The offer keeps its customer as sent
+        expect(fake.statements(/SET invoices.invoiced_as = \?/)[0].sql).toContain(
+            "invoices.customer_name = customers.name"
+        );
+        expect(fake.statements(/SET invoices.invoiced_as = \?/)[0].params).toEqual([
             99,
             testCaller.tenantId,
             "7"

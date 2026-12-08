@@ -1,5 +1,6 @@
 import { query } from "../helper/query";
 import { createInvoiceWithNextNumber } from "../helper/invoiceNumber";
+import { customerCopySql, printsBilledCustomer } from "../helpers/billedCustomer";
 import { offerInvoicedMessage } from "./offerInvoice";
 import { addInvoiceLines, type InvoiceLineIF } from "../helper/invoiceLines";
 import { TransactionRefusal, withTransaction } from "../helper/transaction";
@@ -91,10 +92,12 @@ export const getSingle = async (request: Request) => {
         };
     }
 
-    // A paid invoice shows its customer as billed (the copy taken when it was marked as paid); an
-    // open one follows its customer, whose name the web app takes from its list of customers
-    invoice.customerName =
-        Number(invoice.locked) === 1 ? (invoice.customerName ?? undefined) : undefined;
+    // A paid invoice shows its customer as billed (the copy taken when it was marked as paid), and so
+    // does an offer made into an invoice; an open one follows its customer, whose name the web app
+    // takes from its list of customers
+    invoice.customerName = printsBilledCustomer(invoice)
+        ? (invoice.customerName ?? undefined)
+        : undefined;
 
     return {
         success: true,
@@ -633,18 +636,6 @@ export const deleteSingleItem = async (request: Request) => {
     };
 };
 
-// The copy of the customer a paid invoice keeps: the columns of invoices and where they come from
-const customerCopy = [
-    ["customer_name", "name"],
-    ["customer_reg_number", "reg_number"],
-    ["customer_vat_number", "vat_number"],
-    ["customer_address", "address"],
-    ["customer_phone", "phone"],
-    ["customer_email", "email"],
-    ["customer_department", "department"],
-    ["customer_payment_period", "payment_period"]
-] as const;
-
 // Locks the invoice and its worksheets, and copies its customer's details into it, so a later
 // change to the customer does not change what this invoice says. Marking a paid invoice as paid
 // again changes nothing: it keeps the copy it was billed with.
@@ -689,7 +680,7 @@ export const markAsPaid = async (request: Request) => {
                      LEFT JOIN customers ON customers.tenant_id = invoices.tenant_id
                          AND customers.id = invoices.customer_id
                  SET invoices.locked = 1,
-                     ${customerCopy.map(([column, source]) => `invoices.${column} = customers.${source}`).join(",\n                     ")}
+                     ${customerCopySql}
                  WHERE invoices.tenant_id = ?
                    AND invoices.id = ?;`,
                 [tenantId, String(id)]

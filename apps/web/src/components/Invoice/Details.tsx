@@ -17,7 +17,7 @@ interface DetailsIF {
     onChange: (params: EntityOnChangeIF) => void;
     // The invoice's customer as it is now (an open invoice's), for the picker
     customer?: CustomerIF | null;
-    // Who a paid invoice is billed to: its copy of the customer (utils/billedCustomer.ts)
+    // Who a paid invoice or an invoiced offer is billed to: its copy (utils/billedCustomer.ts)
     receiverName?: string | null;
     noVat: boolean;
 }

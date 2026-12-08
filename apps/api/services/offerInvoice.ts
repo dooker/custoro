@@ -3,6 +3,7 @@ import type { RowDataPacket } from "mysql2/promise";
 import { insertInvoiceWithNextNumber } from "../helper/invoiceNumber";
 import type { InvoiceLineIF } from "../helper/invoiceLines";
 import { TransactionRefusal, withTransaction } from "../helper/transaction";
+import { customerCopySql } from "../helpers/billedCustomer";
 import { tenantOf } from "../helpers/tenant";
 
 export const offerInvoicedMessage = "offer.invoiced";
@@ -122,12 +123,17 @@ export const postInvoiceFromOffer = async (request: Request) => {
                    AND id = ?;`,
                 [offer.payment_type, tenantId, invoice.id]
             );
+            // The offer keeps its customer as it was sent, as a paid invoice does: its PDF and page
+            // read this copy from now on (helpers/billedCustomer.ts)
             await connection.query(
                 `UPDATE invoices
-                 SET invoiced_as = ?,
-                     change_date = NOW()
-                 WHERE tenant_id = ?
-                   AND id = ?;`,
+                     LEFT JOIN customers ON customers.tenant_id = invoices.tenant_id
+                         AND customers.id = invoices.customer_id
+                 SET invoices.invoiced_as = ?,
+                     invoices.change_date = NOW(),
+                     ${customerCopySql}
+                 WHERE invoices.tenant_id = ?
+                   AND invoices.id = ?;`,
                 [invoice.id, tenantId, id]
             );
 

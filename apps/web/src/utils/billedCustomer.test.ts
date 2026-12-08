@@ -21,6 +21,17 @@ describe('paidCopy and invoiceReceiver', () => {
         expect(invoiceReceiver(copy, live)).toEqual(live);
     });
 
+    it('show the copy of an offer made into an invoice, which stays as it was sent', () => {
+        const copy = paidCopy(false, {
+            locked: 0,
+            invoicedAs: 12,
+            customerName: 'Old Name OÜ',
+            customerVatNumber: '',
+        });
+
+        expect(invoiceReceiver(copy, live)).toEqual({ name: 'Old Name OÜ', vatNumber: '' });
+    });
+
     it('show the copy of a paid invoice, not the customer as it is now', () => {
         const copy = paidCopy(true, {
             locked: 1,

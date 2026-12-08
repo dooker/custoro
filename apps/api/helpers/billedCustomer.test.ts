@@ -13,6 +13,11 @@ describe("printsBilledCustomer", () => {
             false
         );
     });
+
+    it("is true for an offer made into an invoice, which stays as it was sent", () => {
+        expect(printsBilledCustomer(invoice({ locked: 0, invoicedAs: 12 }))).toBe(true);
+        expect(printsBilledCustomer(invoice({ locked: 0, invoicedAs: null }))).toBe(false);
+    });
 });
 
 describe("billedCustomer", () => {
