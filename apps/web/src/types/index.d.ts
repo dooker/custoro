@@ -134,6 +134,11 @@ interface InvoiceIF {
     // A paid invoice's customer as billed (the copy taken when it was marked as paid)
     customerName?: string | null;
     customerVatNumber?: string | null;
+    // An offer made into an invoice: that invoice; an invoice made from an offer: the offer
+    invoicedAs?: number | null;
+    invoicedAsNumber?: string | null;
+    fromOffer?: number | null;
+    fromOfferNumber?: string | null;
 }
 
 type InvoiceWithCustomerIF = InvoiceIF & {

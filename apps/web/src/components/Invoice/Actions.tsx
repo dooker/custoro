@@ -10,13 +10,21 @@ import { Axios } from '../../Axios';
 import { useNotificationHandler } from '../../hooks/useNotificationHandler';
 import styles from './Actions.module.sass';
 import { useState } from 'react';
+import { Link } from 'react-router';
+import { PATHS } from '../../variables';
 
 interface ActionsIF {
     markAsPaid: () => void;
+    // An accepted offer: a new invoice from its lines (issue 59)
+    makeInvoice: () => void;
+    makingInvoice?: boolean;
     draft: InvoiceIF | null;
 }
 
-export const Actions = ({ markAsPaid, draft }: ActionsIF) => {
+// The other half of an offer made into an invoice, on the same list page
+const invoicePage = (id: number) => `${PATHS.INVOICE}1/${id}/`;
+
+export const Actions = ({ markAsPaid, makeInvoice, makingInvoice, draft }: ActionsIF) => {
     const { customerId, locked } = draft || {};
     const isDisabled = !customerId;
     const isLocked = locked === 1;
@@ -78,7 +86,38 @@ export const Actions = ({ markAsPaid, draft }: ActionsIF) => {
                         disabled={isPending}
                     ></Button>
                 )}
+
+                {/* The saved type: an offer, not yet an invoice */}
+                {draft.invoiceType === 'offer' && !draft.invoicedAs && (
+                    <Button
+                        additionalClassName="primary large"
+                        loading={makingInvoice ? true : undefined}
+                        text={t('invoices.makeInvoice')}
+                        onClick={makeInvoice}
+                        disabled={makingInvoice}
+                        dataTestId="offer-make-invoice"
+                    ></Button>
+                )}
             </div>
+
+            {draft.invoicedAs && (
+                <Link
+                    to={invoicePage(draft.invoicedAs)}
+                    className={styles.linked}
+                    data-testid="offer-invoiced-as"
+                >
+                    {t('invoices.invoicedAs', { number: draft.invoicedAsNumber })}
+                </Link>
+            )}
+            {draft.fromOffer && (
+                <Link
+                    to={invoicePage(draft.fromOffer)}
+                    className={styles.linked}
+                    data-testid="invoice-from-offer"
+                >
+                    {t('invoices.fromOffer', { number: draft.fromOfferNumber })}
+                </Link>
+            )}
 
             {/* Under all the buttons, not between PDF and Send (issue 58) */}
             {draft.hash && sentDate && (

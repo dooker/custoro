@@ -45,3 +45,17 @@
 
     @include mixins.for-tablet-portrait-up
         align-self: flex-end
+
+// An offer made into an invoice links to it, and the invoice to its offer (issue 59): under the
+// buttons, where the emailed date is
+.linked
+    align-self: center
+    color: variables.$green-sea
+    font-weight: 600
+
+    &:hover,
+    &:focus-visible
+        text-decoration: underline
+
+    @include mixins.for-tablet-portrait-up
+        align-self: flex-end

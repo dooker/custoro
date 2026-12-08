@@ -399,7 +399,7 @@ export const getWorksheets = ({ tenantId, keyword = null, customerId }: GetterIF
     };
 };
 
-export const getInvoices = ({ tenantId, keyword = null, customerId }: GetterIF) => {
+export const getInvoices = ({ tenantId, keyword = null, customerId, invoiceType }: GetterIF) => {
     const params: (string | number)[] = [tenantId];
     // What follows the company condition, each part starting with AND
     const where: string[] = [];
@@ -407,6 +407,11 @@ export const getInvoices = ({ tenantId, keyword = null, customerId }: GetterIF) 
     if (customerId) {
         where.push(`AND invoices.customer_id = ?`);
         params.push(customerId);
+    }
+
+    if (invoiceType) {
+        where.push(`AND invoices.invoice_type = ?`);
+        params.push(invoiceType);
     }
 
     if (keyword) {
@@ -449,6 +454,7 @@ export const getInvoices = ({ tenantId, keyword = null, customerId }: GetterIF) 
                invoices.number,
                invoices.id,
                invoices.locked,
+               invoices.invoice_type AS invoiceType,
                ${lineCount}
         FROM invoices
                  LEFT JOIN customers ON customers.tenant_id = invoices.tenant_id
@@ -472,6 +478,7 @@ export const getInvoices = ({ tenantId, keyword = null, customerId }: GetterIF) 
                invoices.number,
                invoices.id,
                invoices.locked,
+               invoices.invoice_type AS invoiceType,
                ${lineCount}
         FROM (SELECT id, number_sort
               FROM invoices

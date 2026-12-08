@@ -128,6 +128,42 @@ export const InvoiceForm = ({ initialInvoice, isNew, type, ref }: InvoiceFormIF)
         });
     };
 
+    // An accepted offer: a new invoice with the next number and today's date from its lines; the
+    // offer stays as it is and links to it (issue 59). It cannot be undone (invoices are never
+    // deleted), so it asks first.
+    const { mutate: convertOffer, isPending: makingInvoice } = useMutation<AxiosResponse, Error>({
+        mutationFn: () => Axios.post(`${endpoint}${PATHS.INVOICE}from-offer/${draft.id}/`),
+        onSuccess: async (response) => {
+            const { success, message, lastId } = response.data;
+
+            await notification({
+                success,
+                message: success ? 'offerInvoiced' : message,
+                show: true,
+                invalidator: async () => {
+                    await invalidator();
+                    await queryClient.invalidateQueries({ queryKey: ['stats'] });
+                },
+            });
+
+            if (success && lastId) {
+                navigate(keep(`${PATHS.INVOICE}1/${lastId}/`));
+            }
+        },
+        onError: (err: Error) => handleError(err.message),
+    });
+
+    const makeInvoice = () => {
+        confirmation({
+            show: true,
+            title: 'offerInvoice.title',
+            text: 'offerInvoice.text',
+            callback: () => convertOffer(),
+            Icon: 'paid',
+            showResource: false,
+        });
+    };
+
     const debouncedAutoSave = useDebounce<[TypedInvoiceIF]>((data) => {
         if (!isNew && (data.id || type)) {
             doSave({ data });
@@ -192,7 +228,12 @@ export const InvoiceForm = ({ initialInvoice, isNew, type, ref }: InvoiceFormIF)
                 </table>
             </div>
 
-            <Actions markAsPaid={markAsPaid} draft={initialInvoice} />
+            <Actions
+                markAsPaid={markAsPaid}
+                makeInvoice={makeInvoice}
+                makingInvoice={makingInvoice}
+                draft={initialInvoice}
+            />
         </div>
     );
 };

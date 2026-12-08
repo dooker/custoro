@@ -35,4 +35,9 @@ export interface InvoiceIF {
     customerEmail?: string | null;
     customerDepartment?: string | null;
     customerPaymentPeriod?: number | null;
+    // An offer made into an invoice: that invoice; an invoice made from an offer: the offer
+    invoicedAs?: number | null;
+    invoicedAsNumber?: string | null;
+    fromOffer?: number | null;
+    fromOfferNumber?: string | null;
 }

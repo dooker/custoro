@@ -5,6 +5,8 @@ import type { ReactNode } from 'react';
 import { endpoint } from '../../../variables';
 
 export const searchParam = 'q';
+// A list's filter, kept like its search (the invoice list: offers or invoices, issue 59)
+export const filterParam = 'type';
 
 // A page of a list shows as many rows as fit on the screen: at least minRows, at most the 50 the
 // API allows a page
@@ -71,19 +73,26 @@ export const pageFromParam = (raw: string | undefined): number => {
 export const pageAfterDelete = (page: number, rowsOnPage: number): number =>
     rowsOnPage <= 1 && page > 1 ? page - 1 : page;
 
-/** An address of the list with its search word kept (all it keeps in the address but the page) */
-export const withListParams = (href: string, keyword: string): string =>
-    keyword ? `${href}?${searchParam}=${encodeURIComponent(keyword)}` : href;
+/** An address of the list with its search word and filter kept (all it keeps but the page) */
+export const withListParams = (href: string, keyword: string, filter = ''): string => {
+    const query = [
+        ...(keyword ? [`${searchParam}=${encodeURIComponent(keyword)}`] : []),
+        ...(filter ? [`${filterParam}=${encodeURIComponent(filter)}`] : []),
+    ].join('&');
+
+    return query ? `${href}?${query}` : href;
+};
 
 /**
  * Where a new search word goes: page 1 of the list (the matches of page 3 of the full list mean
- * nothing), or nowhere when the word did not change.
+ * nothing), or nowhere when the word did not change. The filter stays.
  */
 export const searchTarget = (
     next: string,
     keyword: string,
-    firstPageHref: string
-): string | null => (next === keyword ? null : withListParams(firstPageHref, next));
+    firstPageHref: string,
+    filter = ''
+): string | null => (next === keyword ? null : withListParams(firstPageHref, next, filter));
 
 // The heights of a list on the screen, in pixels: the defaults are the list's own styles, for
 // the parts not drawn yet (no rows while the first page loads)

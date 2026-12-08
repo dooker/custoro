@@ -110,7 +110,14 @@
         "win": "Win",
         "view": "View",
         "regenerate": "Regenerate",
-        "sent": "Emailed"
+        "sent": "Emailed",
+        "makeInvoice": "Make invoice",
+        "invoicedAs": "Invoiced as #{{number}}",
+        "fromOffer": "From offer #{{number}}",
+        "filter": {
+            "all": "All",
+            "offers": "Offers"
+        }
     },
     "profile": {
         "singular": "Profile",
@@ -214,7 +221,11 @@
         "worksheet": "worksheet",
         "profile": "avatar",
         "settings": "logo",
-        "invoice": "product"
+        "invoice": "product",
+        "offerInvoice": {
+            "title": "Make an invoice from this offer?",
+            "text": "A new invoice gets the next number, today's date and these lines. The offer stays as it is."
+        }
     },
     "notification": {
         "saved": "Saved...",
@@ -257,7 +268,10 @@
         "invalidInput": "Some values are not valid (too long, or not the right kind of value), nothing was saved",
         "notFound": "Not found: it does not exist, or it belongs to another company",
         "lastInvoiceIdTooLow": "The last invoice ID cannot be lower than an invoice number that is already in use, nothing was saved. Reload the page if invoices were added meanwhile",
-        "export.rangeTooLong": "The period can be at most a year"
+        "export.rangeTooLong": "The period can be at most a year",
+        "offerInvoiced": "Invoice made from the offer",
+        "offer.invoiced": "This offer has already been made into an invoice",
+        "offer.notOffer": "Only an offer can be made into an invoice. Save it as an offer first."
     },
     "settings": {
         "singular": "Settings",
@@ -395,5 +409,8 @@
             "adminEmail": "Email of its first admin",
             "adminName": "Name of its first admin"
         }
+    },
+    "list": {
+        "filter": "Show"
     }
 }

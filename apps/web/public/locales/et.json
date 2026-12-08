@@ -110,7 +110,14 @@
         "win": "Võit",
         "view": "Vaata",
         "regenerate": "Regenereeri",
-        "sent": "Saadetud"
+        "sent": "Saadetud",
+        "makeInvoice": "Tee arve",
+        "invoicedAs": "Arveks tehtud: #{{number}}",
+        "fromOffer": "Pakkumisest #{{number}}",
+        "filter": {
+            "all": "Kõik",
+            "offers": "Pakkumised"
+        }
     },
     "worksheets-per-customer": {
         "plural": "Töölehed",
@@ -215,7 +222,11 @@
         "worksheet": "töölehe",
         "profile": "avatari",
         "settings": "logo",
-        "invoice": "toote"
+        "invoice": "toote",
+        "offerInvoice": {
+            "title": "Teha sellest pakkumisest arve?",
+            "text": "Uus arve saab järgmise numbri, tänase kuupäeva ja need read. Pakkumine jääb samaks."
+        }
     },
     "notification": {
         "saved": "Salvestatud...",
@@ -258,7 +269,10 @@
         "invalidInput": "Mõni väärtus pole kehtiv (liiga pikk või vale tüüpi), midagi ei salvestatud",
         "notFound": "Ei leitud: seda pole olemas või see kuulub teisele ettevõttele",
         "lastInvoiceIdTooLow": "Viimane arve ID ei tohi olla väiksem kui juba kasutusel olev arve number, midagi ei salvestatud. Kui vahepeal lisati arveid, laadi leht uuesti",
-        "export.rangeTooLong": "Periood saab olla kõige rohkem aasta"
+        "export.rangeTooLong": "Periood saab olla kõige rohkem aasta",
+        "offerInvoiced": "Pakkumisest tehti arve",
+        "offer.invoiced": "Sellest pakkumisest on arve juba tehtud",
+        "offer.notOffer": "Arveks saab teha ainult pakkumise. Salvesta see enne pakkumisena."
     },
     "settings": {
         "singular": "Seaded",
@@ -396,5 +410,8 @@
             "adminEmail": "Esimese admini e-post",
             "adminName": "Esimese admini nimi"
         }
+    },
+    "list": {
+        "filter": "Näita"
     }
 }

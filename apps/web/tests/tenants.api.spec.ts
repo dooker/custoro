@@ -333,6 +333,17 @@ test("another company's invoice cannot be emailed or made into a PDF", async () 
     expect((await mailsTo(request, customerEmail)).length).toBe(before);
 });
 
+test("another company's offer cannot be made into an invoice", async () => {
+    const { a, b } = companies;
+    const before = (await call(a.token, 'get', '/invoice/last/')).data;
+
+    expect(await call(a.token, 'post', `/invoice/from-offer/${b.invoice}`)).toEqual({
+        success: false,
+        message: 'notFound',
+    });
+    expect((await call(a.token, 'get', '/invoice/last/')).data).toBe(before);
+});
+
 test("each company's PDF of its invoice 1 is its own file behind its own link", async () => {
     const pdfs: Buffer[] = [];
 

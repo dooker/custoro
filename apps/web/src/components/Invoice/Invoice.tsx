@@ -32,7 +32,8 @@ const Invoice = () => {
 
     const title = isNew
         ? `${t('new')} ${t('invoices.singular')}`
-        : `${t('invoices.singular')}${invoice ? ` #${invoice.number}` : ''}`;
+        : // An offer says so: it shares the invoices' numbers (issue 59)
+          `${t(invoice?.invoiceType === 'offer' ? 'invoices.form.offer' : 'invoices.singular')}${invoice ? ` #${invoice.number}` : ''}`;
     const saveButton = {
         label: 'button.save',
         onClick: () => formRef.current?.submitSave(),

@@ -1,5 +1,6 @@
 import { query } from "../helper/query";
 import { createInvoiceWithNextNumber } from "../helper/invoiceNumber";
+import { offerInvoicedMessage } from "./offerInvoice";
 import { addInvoiceLines, type InvoiceLineIF } from "../helper/invoiceLines";
 import { TransactionRefusal, withTransaction } from "../helper/transaction";
 import { getInvoice } from "./_helpers";
@@ -410,6 +411,23 @@ export const putSingleData = async (request: Request) => {
         "put.invoice",
         async (connection) => {
             await refuseLockedInvoice(connection, tenantId, id);
+
+            // An offer made into an invoice stays an offer: switched to an invoice it would be
+            // the same sale billed twice (issue 59)
+            if (invoiceType !== "offer") {
+                const [rows] = await connection.query<RowDataPacket[]>(
+                    `SELECT invoiced_as
+                     FROM invoices
+                     WHERE tenant_id = ?
+                       AND id = ?;`,
+                    [tenantId, id]
+                );
+
+                if (rows[0]?.invoiced_as !== null && rows[0]?.invoiced_as !== undefined) {
+                    throw new TransactionRefusal(offerInvoicedMessage);
+                }
+            }
+
             await connection.query(
                 `UPDATE invoices
                  SET invoice_date   = ?,

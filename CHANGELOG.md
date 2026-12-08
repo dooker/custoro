@@ -7,6 +7,14 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 ### Added
 
+- **An accepted offer becomes an invoice with one button** (issue 59): "Make invoice" on an offer
+  creates a new invoice with the next invoice number, today's date, today's VAT rate and the
+  offer's customer, payment type and lines, after asking first. The offer stays as it was sent and
+  says "Invoiced as #N" with a link; the invoice says "From offer #N". An offer can be made into
+  one invoice, and is then no longer switched to an invoice itself. The invoice list can show all,
+  only invoices or only offers (kept in the address with the search), and an offer carries an
+  "Offer" tag in every list. **Existing databases must run the new migration**
+  (`invoices.invoiced_as`, a unique key and a foreign key; nothing to fix by hand).
 - **The dashboard opens with the numbers that matter** (issue 53): billed this month next to last
   month (without VAT), what is not paid and what is overdue (with VAT, and how many invoices), the
   worksheets not on an invoice yet, and a bar chart of the last 12 months billed. Offers never

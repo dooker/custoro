@@ -136,8 +136,9 @@ const Details = ({ draft, onChange, customer, receiverName, noVat }: DetailsIF) 
                 {offer ? (
                     <div>
                         <label>{t('invoices.form.type')}</label>
-                        {isLocked ? (
-                            `: ${invoiceType}`
+                        {/* An offer made into an invoice stays an offer (issue 59) */}
+                        {isLocked || draft?.invoicedAs ? (
+                            `: ${t(`invoices.form.${invoiceType}`)}`
                         ) : (
                             <Toggle
                                 toggle={invoiceToggle}

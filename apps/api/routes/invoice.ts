@@ -13,6 +13,7 @@ import {
 import { authorize } from "../helpers/authorize";
 import { authenticate } from "../helpers/authenticate";
 import { isRowId, requireIds, requireParams } from "../helpers/routeParams";
+import { postInvoiceFromOffer } from "../services/offerInvoice";
 
 const router = Router();
 
@@ -52,6 +53,17 @@ router.post("/", authenticate, authorize(["admin", "user"]), async (req, res) =>
 router.put("/:id", authenticate, authorize(["admin", "user"]), async (req, res) => {
     res.json(await putSingle(req));
 });
+
+/* POST make a new invoice from an offer, which stays as it is and points to the invoice */
+router.post(
+    "/from-offer/:id",
+    authenticate,
+    authorize(["admin", "user"]),
+    requireIds("id"),
+    async (req, res) => {
+        res.json(await postInvoiceFromOffer(req));
+    }
+);
 
 /* PUT update invoice data */
 router.put("/", authenticate, authorize(["admin", "user"]), async (req, res) => {

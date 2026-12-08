@@ -50,54 +50,54 @@ export const getHighestNumber = async (connection: PoolConnection, tenantId: num
 // Settings page can write an old value back): the next number is one more than the larger of the
 // counter and the highest number on an invoice, instead of a number that is already taken.
 // invoices.number also has a unique index as a last line of defence.
-export const createInvoiceWithNextNumber = ({
-    database,
-    tenantId,
-    customerId,
-    vat,
-    lines = []
-}: CreateInvoiceIF) =>
+export const createInvoiceWithNextNumber = ({ database, ...invoice }: CreateInvoiceIF) =>
     withTransaction(
         database,
         "Creating an invoice with the next number",
         "post.newInvoice",
-        async (connection) => {
-            const [rows] = await connection.query<RowDataPacket[]>(
-                `SELECT value
+        (connection) => insertInvoiceWithNextNumber(connection, invoice)
+    );
+
+// The same on the caller's connection, inside the caller's transaction: an offer made into an
+// invoice (services/offerInvoice.ts) locks the offer first and links it in the same transaction
+export const insertInvoiceWithNextNumber = async (
+    connection: PoolConnection,
+    { tenantId, customerId, vat, lines = [] }: Omit<CreateInvoiceIF, "database">
+) => {
+    const [rows] = await connection.query<RowDataPacket[]>(
+        `SELECT value
                  FROM config
                  WHERE tenant_id = ?
                    AND name = 'lastInvoiceId'
                  FOR UPDATE;`,
-                [tenantId]
+        [tenantId]
+    );
+    // The counter is read as the text it is, not through Number(), which rounds a number
+    // of more than 15 digits to one that another invoice may already have
+    const lastText = String(rows[0]?.value).trim();
+
+    if (!rows.length || !/^\d+$/.test(lastText)) {
+        throw new Error(`config.lastInvoiceId is missing or not a whole number: ${rows[0]?.value}`);
+    }
+
+    // Read after the counter row is locked, so an invoice the previous request just
+    // created is counted
+    const highest = await getHighestNumber(connection, tenantId);
+    const last = BigInt(lastText);
+    let number = (last > highest ? last : highest) + 1n;
+    let insert: ResultSetHeader | undefined;
+
+    for (let skipped = 0; insert === undefined; skipped++) {
+        // Past the digits number_sort holds, the highest number could no longer be found
+        if (String(number).length > config.maxInvoiceNumberDigits) {
+            throw new Error(
+                `The next invoice number would have more than ${config.maxInvoiceNumberDigits} digits: ${number}`
             );
-            // The counter is read as the text it is, not through Number(), which rounds a number
-            // of more than 15 digits to one that another invoice may already have
-            const lastText = String(rows[0]?.value).trim();
+        }
 
-            if (!rows.length || !/^\d+$/.test(lastText)) {
-                throw new Error(
-                    `config.lastInvoiceId is missing or not a whole number: ${rows[0]?.value}`
-                );
-            }
-
-            // Read after the counter row is locked, so an invoice the previous request just
-            // created is counted
-            const highest = await getHighestNumber(connection, tenantId);
-            const last = BigInt(lastText);
-            let number = (last > highest ? last : highest) + 1n;
-            let insert: ResultSetHeader | undefined;
-
-            for (let skipped = 0; insert === undefined; skipped++) {
-                // Past the digits number_sort holds, the highest number could no longer be found
-                if (String(number).length > config.maxInvoiceNumberDigits) {
-                    throw new Error(
-                        `The next invoice number would have more than ${config.maxInvoiceNumberDigits} digits: ${number}`
-                    );
-                }
-
-                try {
-                    [insert] = await connection.query<ResultSetHeader>(
-                        `INSERT INTO invoices
+        try {
+            [insert] = await connection.query<ResultSetHeader>(
+                `INSERT INTO invoices
                          SET tenant_id    = ?,
                              number       = ?,
                              customer_id  = ?,
@@ -105,36 +105,35 @@ export const createInvoiceWithNextNumber = ({
                              change_date  = NOW(),
                              invoice_date = NOW(),
                              vat          = ?;`,
-                        [tenantId, String(number), customerId, vat]
-                    );
-                } catch (error) {
-                    // The unique key compares numbers by the column's collation, which can call a
-                    // number typed in by hand the same as the next one without it being the same
-                    // text ("42 " with a space, or 42 in the digits of another script). number_sort
-                    // is 0 for those, so the highest number does not show them. The number is
-                    // skipped, a few at most, and the counter moves on with it. The failed insert
-                    // only undoes itself, the transaction goes on.
-                    if (
-                        (error as { code?: string }).code !== duplicateEntry ||
-                        skipped >= maxSkippedNumbers
-                    ) {
-                        throw error;
-                    }
-
-                    number += 1n;
-                }
+                [tenantId, String(number), customerId, vat]
+            );
+        } catch (error) {
+            // The unique key compares numbers by the column's collation, which can call a
+            // number typed in by hand the same as the next one without it being the same
+            // text ("42 " with a space, or 42 in the digits of another script). number_sort
+            // is 0 for those, so the highest number does not show them. The number is
+            // skipped, a few at most, and the counter moves on with it. The failed insert
+            // only undoes itself, the transaction goes on.
+            if (
+                (error as { code?: string }).code !== duplicateEntry ||
+                skipped >= maxSkippedNumbers
+            ) {
+                throw error;
             }
 
-            await connection.query(
-                `UPDATE config
+            number += 1n;
+        }
+    }
+
+    await connection.query(
+        `UPDATE config
                  SET value = ?
                  WHERE tenant_id = ?
                    AND name = 'lastInvoiceId';`,
-                [String(number), tenantId]
-            );
-
-            await addInvoiceLines(connection, tenantId, insert.insertId, lines);
-
-            return { id: insert.insertId, number: Number(number) };
-        }
+        [String(number), tenantId]
     );
+
+    await addInvoiceLines(connection, tenantId, insert.insertId, lines);
+
+    return { id: insert.insertId, number: Number(number) };
+};

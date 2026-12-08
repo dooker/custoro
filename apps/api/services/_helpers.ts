@@ -81,7 +81,22 @@ export const getInvoice = async (request: Request): Promise<QueryResult<InvoiceI
                      customer_phone,
                      customer_email,
                      customer_department,
-                     customer_payment_period
+                     customer_payment_period,
+                     invoiced_as,
+                     -- An offer made into an invoice: that invoice's number; an invoice made from
+                     -- an offer: the offer (issue 59)
+                     (SELECT made.number
+                      FROM invoices AS made
+                      WHERE made.tenant_id = invoices.tenant_id
+                        AND made.id = invoices.invoiced_as) AS invoiced_as_number,
+                     (SELECT offer.id
+                      FROM invoices AS offer
+                      WHERE offer.tenant_id = invoices.tenant_id
+                        AND offer.invoiced_as = invoices.id) AS from_offer,
+                     (SELECT offer.number
+                      FROM invoices AS offer
+                      WHERE offer.tenant_id = invoices.tenant_id
+                        AND offer.invoiced_as = invoices.id) AS from_offer_number
               FROM invoices
               WHERE tenant_id = ?
                 AND id = ?;`,
