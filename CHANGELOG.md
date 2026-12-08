@@ -7,6 +7,10 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 ### Added
 
+- **Place your avatar before it is uploaded** (issue 63): after picking a photo on the profile,
+  a dialog shows it under the circle it will appear in; drag it (or use the arrow keys) and zoom
+  with the slider (or + and −), then "Use photo". Only that 256 px square is uploaded, about 20 KB
+  instead of the whole photo (up to 5 MB). To move an avatar later, pick the photo again.
 - **Error reports from the browser on every install** (issue 74): the web app asks the API for
   its Sentry DSN when it starts, so the prebuilt server bundle (Zone.ee) and the release images
   report browser errors too; until now only a web image built with `WEB_SENTRY_DSN` did. **To

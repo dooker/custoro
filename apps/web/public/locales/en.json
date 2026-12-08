@@ -122,6 +122,12 @@
             "currentPassword": "Current password (needed to change email or password)",
             "theme": "Theme",
             "avatar": "Avatar"
+        },
+        "crop": {
+            "title": "Position your photo",
+            "help": "Drag the photo, or use the arrow keys; zoom with the slider, or + and −.",
+            "zoom": "Zoom",
+            "save": "Use photo"
         }
     },
     "worksheets-per-customer": {

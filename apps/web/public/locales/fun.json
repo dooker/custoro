@@ -126,6 +126,12 @@
             "currentPassword": "Current password (prove you are you before changing email or password)",
             "theme": "Theme",
             "avatar": "Avatar"
+        },
+        "crop": {
+            "title": "Strike a pose",
+            "help": "Drag your face where it belongs, or use the arrows; zoom with the slider, or + and −.",
+            "zoom": "Closer",
+            "save": "That's me"
         }
     },
     "pdf": {

@@ -126,6 +126,12 @@
             "currentPassword": "Praegune parool (vajalik e-posti või parooli muutmiseks)",
             "theme": "Teema",
             "avatar": "Avatar"
+        },
+        "crop": {
+            "title": "Sea oma foto paika",
+            "help": "Lohista fotot või kasuta nooleklahve; suurenda liuguriga või klahvidega + ja −.",
+            "zoom": "Suurendus",
+            "save": "Kasuta fotot"
         }
     },
     "pdf": {

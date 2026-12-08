@@ -1,0 +1,94 @@
+@use "src/assets/stylesheets/variables" as variables
+
+.content
+    display: flex
+    flex-direction: column
+    align-items: center
+    gap: variables.$grid-gutter
+
+// The square the avatar is cut from, the photo moved inside it, the circle it is shown in on top
+.frame
+    position: relative
+    overflow: hidden
+    flex: none
+    background: variables.$clouds
+    cursor: grab
+    touch-action: none
+    user-select: none
+
+    &:active
+        cursor: grabbing
+
+    &:focus-visible
+        outline: 3px solid variables.$turquoise
+        outline-offset: 3px
+
+    img
+        position: absolute
+        top: 0
+        left: 0
+        max-width: none
+        transform-origin: 0 0
+        pointer-events: none
+
+// Darkened corners outside the circle: what the menu and the lists will not show
+.circle
+    position: absolute
+    inset: 0
+    border-radius: 50%
+    box-shadow: 0 0 0 999px rgba(variables.$midnight-blue, 0.55)
+    border: 2px solid rgba(255, 255, 255, 0.9)
+    pointer-events: none
+
+.zoom
+    display: flex
+    align-items: center
+    gap: variables.$grid-gutter
+    width: 240px
+
+    // Over the confirmation's rule that lowercases every dialog's text (Confirmation.module.sass)
+    span
+        text-transform: none
+
+    input
+        flex: 1
+        accent-color: variables.$green-sea
+
+.help
+    max-width: 240px
+    font-size: 0.85em
+    opacity: 0.75
+    text-align: center
+
+// The extra .MuiDialog-paper outranks MUI's own padding, as in Confirmation.module.sass
+:global(.MuiDialog-paper) .actions
+    display: flex
+    // Side by side on a phone too (the confirmation stacks its own Yes and No there)
+    flex-direction: row
+    padding: 0
+
+    // No gap between them: MUI's "button after button" margin loses to the extra class
+    button
+        margin: 0
+        flex: 1 1 50%
+        height: 50px
+        border: none
+        color: variables.$white
+        font-size: 18px
+        cursor: pointer
+
+        &:disabled
+            opacity: 0.5
+            cursor: default
+
+.cancel
+    background: rgba(variables.$alizarin, 0.7)
+
+    &:hover
+        background: variables.$alizarin
+
+.save
+    background: rgba(variables.$nephritis, 0.7)
+
+    &:hover:not(:disabled)
+        background: variables.$nephritis
