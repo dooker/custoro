@@ -341,7 +341,21 @@
     },
     "home": {
         "plural": "Avaleht",
-        "dashboard": "Avaleht"
+        "dashboard": "Avaleht",
+        "stats": {
+            "title": "Numbrid",
+            "billed": "Arveid sel kuul",
+            "lastMonth": "Eelmine kuu {{amount}}",
+            "unpaid": "Tasumata",
+            "overdue": "Tähtaeg möödas",
+            "invoices_one": "{{count}} arve",
+            "invoices_other": "{{count}} arvet",
+            "openWorksheets": "Avatud töölehed",
+            "notBilled": "Veel arveta",
+            "chartTitle": "Arveid kuude kaupa, käibemaksuta",
+            "nothingBilled": "Viimase 12 kuu jooksul arveid pole",
+            "failed": "Numbreid ei õnnestunud laadida. Proovi hetke pärast uuesti."
+        }
     },
     "menu": {
         "plural": "Nimekiri",

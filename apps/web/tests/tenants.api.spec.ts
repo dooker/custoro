@@ -366,6 +366,17 @@ test("the accountant's export holds the company's own invoices only", async () =
     expect(csv).not.toContain(b.name);
 });
 
+test("the dashboard's numbers are the company's own invoices only", async () => {
+    for (const company of Object.values(companies)) {
+        const { data } = await call(company.token, 'get', '/stats');
+
+        // Its one invoice of today: 2 x 10.00, not paid, due in 14 days
+        expect(data.billed.thisMonth).toBe(2000);
+        expect(data.unpaid.count).toBe(1);
+        expect(data.overdue.count).toBe(0);
+    }
+});
+
 test("only the owner reaches the owner page, and a switched-off company's people are out at once", async () => {
     const { a, b } = companies;
 

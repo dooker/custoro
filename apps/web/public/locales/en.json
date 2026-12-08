@@ -340,7 +340,21 @@
     },
     "home": {
         "plural": "Home",
-        "dashboard": "Dashboard"
+        "dashboard": "Dashboard",
+        "stats": {
+            "title": "Numbers",
+            "billed": "Billed this month",
+            "lastMonth": "Last month {{amount}}",
+            "unpaid": "Not paid",
+            "overdue": "Overdue",
+            "invoices_one": "{{count}} invoice",
+            "invoices_other": "{{count}} invoices",
+            "openWorksheets": "Open worksheets",
+            "notBilled": "Not on an invoice yet",
+            "chartTitle": "Billed per month, without VAT",
+            "nothingBilled": "Nothing billed in the last 12 months",
+            "failed": "The numbers could not be loaded. Try again in a moment."
+        }
     },
     "menu": {
         "plural": "List",

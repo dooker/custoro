@@ -340,7 +340,21 @@
     },
     "home": {
         "plural": "Home",
-        "dashboard": "Dashboard"
+        "dashboard": "Dashboard",
+        "stats": {
+            "title": "Shiny numbers",
+            "billed": "Coins asked for this month",
+            "lastMonth": "Last month {{amount}}",
+            "unpaid": "Still in their pockets",
+            "overdue": "Fashionably late",
+            "invoices_one": "{{count}} invoice",
+            "invoices_other": "{{count}} invoices",
+            "openWorksheets": "Work not yet billed",
+            "notBilled": "Waiting for an invoice",
+            "chartTitle": "Coins asked for per month, without the taxman's cut",
+            "nothingBilled": "Not a single coin asked for in 12 months",
+            "failed": "The numbers ran away. Try again in a moment."
+        }
     },
     "menu": {
         "plural": "List",

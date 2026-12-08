@@ -7,6 +7,11 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 ### Added
 
+- **The dashboard opens with the numbers that matter** (issue 53): billed this month next to last
+  month (without VAT), what is not paid and what is overdue (with VAT, and how many invoices), the
+  worksheets not on an invoice yet, and a bar chart of the last 12 months billed. Offers never
+  count. The amounts are rounded as on the PDFs and match the accountant's export. The latest
+  products, customers, worksheets and invoices follow below them. New endpoint `GET /stats`.
 - **Place your avatar before it is uploaded** (issue 63): after picking a photo on the profile,
   a dialog shows it under the circle it will appear in; drag it (or use the arrow keys) and zoom
   with the slider (or + and −), then "Use photo". Only that 256 px square is uploaded, about 20 KB

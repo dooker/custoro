@@ -38,6 +38,7 @@ const protectedRoutes: [Method, string][] = [
     ['get', '/users'],
     ['get', '/user/1'],
     ['get', '/export/invoices?from=2026-01-01&to=2026-01-31'],
+    ['get', '/stats'],
 ];
 
 const adminOnlyRoutes: [Method, string][] = [
