@@ -14,19 +14,21 @@
             text-transform: lowercase
 
     // Mobile first: Yes on top of No, each the whole width; side by side from tablet portrait
-    .MuiDialogActions-root
+    // .MuiDialog-paper outranks MUI's own padding (its Emotion class) without !important
+    .MuiDialog-paper .MuiDialogActions-root
         display: flex
         flex-direction: column
-        padding: 0 !important
+        padding: 0
 
         @include mixins.for-tablet-portrait-up
             flex-direction: row
 
-button.confirm,
-button.cancel
+// In the actions row: MUI's "button after button" margin loses to the extra class
+:global(.MuiDialogActions-root) button.confirm,
+:global(.MuiDialogActions-root) button.cancel
     flex: 1 0 auto
     width: 100%
-    margin: 0 !important
+    margin: 0
     border: none
     background: none
     height: 50px

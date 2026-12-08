@@ -52,13 +52,11 @@ const Header = ({ title, buttons = [], search }: HeaderIF) => {
 
     return (
         // Position, the title's size and the actions' flex: Header.module.sass, per screen width
-        <header
-            className={`flex justify-between items-center bg-midnightBlue top-0 z-20 ${styles.header}`}
-        >
-            <h1 className="text-logo no-underline">{title}</h1>
+        <header className={styles.header}>
+            <h1>{title}</h1>
 
             {(search || buttons.length > 0) && (
-                <div className={`flex gap-12 flex-wrap justify-end ${styles.actions}`}>
+                <div className={styles.actions}>
                     {search && <Search value={search.value} onChange={search.onChange} />}
                     {buttons.map(renderButton)}
                 </div>

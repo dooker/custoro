@@ -15,6 +15,12 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 ### Changed
 
+- **Tailwind CSS is gone; the styles are Sass only** (issue 78). Tailwind added its reset and
+  about ten utility classes, and turned ordinary words in the code ("table", "border") into
+  classes too. Its reset is now a plain stylesheet and the utilities moved into the components'
+  own styles: every page looks exactly as before (computed styles of all 10,496 elements on 38
+  page views compared), the main stylesheet is 2 KB smaller, and 13 of the 15 `!important` are
+  gone (two stay on purpose: hidden elements and the browser's autofill colours).
 - **The accountant's export picks a month** (Settings, Export for the accountant; issues 60 and
   61): it opens on last month, and the arrows step to the month before or after, up to the running
   month, with its first and last day shown under its name. "Custom period" still picks any From

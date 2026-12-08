@@ -8,7 +8,7 @@ const LanguageSelector = () => {
     const currentLanguage = i18n.resolvedLanguage ?? i18n.language;
 
     return (
-        <ul className={`pb-24 mx-12 ${styles.languageSelector}`}>
+        <ul className={styles.languageSelector}>
             {supportedLngs.map((item) => {
                 return (
                     <li

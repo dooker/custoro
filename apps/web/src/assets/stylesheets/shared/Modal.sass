@@ -89,15 +89,20 @@
         right: 25px
         top: 25px
 
-.MuiPaper-root
-    border-radius: 0 !important
+// MUI's own rules (Emotion classes, injected after these) lose to the selectors' extra class instead
+// of !important: square paper over MUI's rounded one, and the dialog text's padding over MUI's
+// "title + content" rule
+.MuiPaper-root.MuiPaper-rounded
+    border-radius: 0
 
+.MuiPaper-root
     .MuiTypography-root
         border-bottom: 1px solid variables.$silver
         font-size: 18px
 
-    .MuiDialogContent-root
-        padding: 20px 24px !important
+    .MuiDialogTitle-root + .MuiDialogContent-root,
+    .MuiDialogContent-root.MuiDialogContent-root
+        padding: 20px 24px
 
         @include mixins.for-tablet-portrait-up
             min-width: 400px

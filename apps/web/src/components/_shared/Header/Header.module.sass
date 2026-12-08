@@ -8,7 +8,13 @@ $toggle-top: math.div(variables.$header-height - variables.$menu-toggle-size, 2)
 // Mobile first: the title next to the menu button, the search and buttons on a row under it when
 // they do not fit beside it; from tablet landscape one row, with the sidebar on the left
 .header
+    display: flex
+    justify-content: space-between
+    align-items: center
     flex-wrap: wrap
+    top: 0
+    z-index: 20
+    background: variables.$midnight-blue
     // Its rows from the top: a title alone (Home) sits where it does above buttons (Products)
     // instead of in the middle of the band's 83px
     align-content: flex-start
@@ -23,6 +29,8 @@ $toggle-top: math.div(variables.$header-height - variables.$menu-toggle-size, 2)
     // The title leaves room on its left for the menu toggle, on a line with it; the buttons under
     // it take the whole width
     h1
+        color: rgba(255, 255, 255, 0.8)
+        text-decoration: none
         padding-left: variables.$menu-toggle-size + variables.$grid-gutter
         font-size: 20px
         line-height: variables.$menu-toggle-size
@@ -44,6 +52,10 @@ $toggle-top: math.div(variables.$header-height - variables.$menu-toggle-size, 2)
             line-height: 32px
 
 .actions
+    display: flex
+    flex-wrap: wrap
+    justify-content: flex-end
+    gap: variables.$grid-gutter
     // Phone: under the title, each button the whole width, one on top of the other; from tablet
     // portrait a row on the right, beside the title from tablet landscape
     flex: 1 1 100%

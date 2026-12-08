@@ -176,7 +176,7 @@ const Navigation = () => {
 
     return (
         <nav
-            className={`bg-midnightBlue h-full row-start-1 row-end-3 ${styles.sidebar} ${drawerOpen ? styles.open : ''}`}
+            className={`${styles.sidebar} ${drawerOpen ? styles.open : ''}`}
             aria-label={t('menu.navigation')}
             ref={navRef}
         >

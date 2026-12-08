@@ -5,7 +5,8 @@ import '@fontsource/roboto/latin-ext-400.css';
 import '@fontsource/roboto/latin-700.css';
 import '@fontsource/roboto/latin-ext-700.css';
 import '@css/application.sass';
-import './tailwind.css';
+// The base styles (was Tailwind's preflight), in the base layer under the app's own
+import '@css/reset.css';
 import { BrowserRouter } from 'react-router';
 // import ThemeContext from './contexts/Theme';
 import { AuthProvider } from './contexts/Auth';
