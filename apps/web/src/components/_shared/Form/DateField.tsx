@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { DayPicker } from 'react-day-picker';
 import { enGB, et } from 'react-day-picker/locale';
 import 'react-day-picker/style.css';
@@ -33,14 +33,36 @@ const DateField = ({ id, label, value, onChange, disabled, className }: DateFiel
     const { i18n } = useSafeTranslation();
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
+    // Focus going back to the field after Escape must not open the calendar again
+    const reopenOnFocusRef = useRef(true);
     const selected = parseDay(value);
+
+    // Escape anywhere in the field or the calendar (a day, the month arrows) closes it, and the
+    // focus goes back to the field, where Tab goes on from (Copilot review of PR 80)
+    const closeOnEscape = (event: KeyboardEvent<HTMLDivElement>) => {
+        if (event.key !== 'Escape' || !open) {
+            return;
+        }
+
+        event.stopPropagation();
+        setOpen(false);
+        reopenOnFocusRef.current = false;
+        inputRef.current?.focus();
+        reopenOnFocusRef.current = true;
+    };
 
     useOutsideAlerter({ ref, callback: () => setOpen(false) });
 
     return (
-        <div ref={ref} className={`${styles.dateField} ${className ?? ''}`}>
+        <div
+            ref={ref}
+            className={`${styles.dateField} ${className ?? ''}`}
+            onKeyDown={closeOnEscape}
+        >
             <label htmlFor={id}>{label}</label>
             <input
+                ref={inputRef}
                 id={id}
                 name={id}
                 value={displayDay(value)}
@@ -49,9 +71,8 @@ const DateField = ({ id, label, value, onChange, disabled, className }: DateFiel
                 disabled={disabled}
                 aria-haspopup="dialog"
                 aria-expanded={open}
-                onFocus={() => !disabled && setOpen(true)}
+                onFocus={() => !disabled && reopenOnFocusRef.current && setOpen(true)}
                 onClick={() => !disabled && setOpen(true)}
-                onKeyDown={(event) => event.key === 'Escape' && setOpen(false)}
             />
 
             {open && !disabled && (
