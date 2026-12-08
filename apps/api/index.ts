@@ -3,7 +3,7 @@ const env = process.env.NODE_ENV || development;
 
 import * as Sentry from "@sentry/node";
 import { nodeProfilingIntegration } from "@sentry/profiling-node";
-import { scrubSentryEvent, tracesSampleRate } from "./helpers/sentryScrub";
+import { scrubSentryEvent, tracesSampleRate, webSentryDsn } from "./helpers/sentryScrub";
 import { getBuildInfo } from "./helpers/buildInfo";
 import pkg from "./package.json";
 
@@ -163,7 +163,9 @@ app.get("/", (req, res) => {
         version: buildInfo.version,
         build: buildInfo.build,
         builtAt: buildInfo.builtAt,
-        environment: env
+        environment: env,
+        // Where the browser reports its errors (WEB_SENTRY_DSN); absent: not at all
+        webSentryDsn: webSentryDsn(process.env.WEB_SENTRY_DSN)
     });
 });
 

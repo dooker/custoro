@@ -5,6 +5,14 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 ## Unreleased
 
+### Added
+
+- **Error reports from the browser on every install** (issue 74): the web app asks the API for
+  its Sentry DSN when it starts, so the prebuilt server bundle (Zone.ee) and the release images
+  report browser errors too; until now only a web image built with `WEB_SENTRY_DSN` did. **To
+  turn error reports on, set `SENTRY_DSN` (a Node.js project in Sentry) and `WEB_SENTRY_DSN` (a
+  browser project) in `.env.production` and restart the API.** Empty, nothing is sent.
+
 ### Changed
 
 - **The accountant's export picks a month** (Settings, Export for the accountant; issues 60 and

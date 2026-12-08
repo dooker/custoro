@@ -62,3 +62,27 @@ export const tracesSampleRate = (nodeEnv: string, override?: string) => {
 
     return nodeEnv === "production" ? 0.1 : 1.0;
 };
+
+/**
+ * The DSN the browser reports its errors to (WEB_SENTRY_DSN), for GET / to hand to the web app:
+ * a prebuilt bundle or image has none built in, so the server's environment decides. A DSN is
+ * public by design (it is in every visitor's JavaScript); anything but an https URL with a key
+ * and a project is left out, so a typo turns browser reports off instead of breaking the page.
+ */
+export const webSentryDsn = (value: string | undefined): string | undefined => {
+    const dsn = value?.trim();
+
+    if (!dsn) {
+        return undefined;
+    }
+
+    try {
+        const url = new URL(dsn);
+
+        return url.protocol === "https:" && url.username && /^\/\d+$/.test(url.pathname)
+            ? dsn
+            : undefined;
+    } catch {
+        return undefined;
+    }
+};
