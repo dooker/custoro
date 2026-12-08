@@ -35,13 +35,17 @@ const SettingsPage = () => {
         queryFn: () => getGeneral({ type: RESOURCE.SETTINGS }),
     });
 
-    const buttons = [
-        {
-            label: 'button.save',
-            onClick: () => formRef.current?.submitSave(),
-            keepInView: true,
-        },
-    ];
+    // The export tab saves nothing: no Save button there
+    const buttons =
+        activeTab === tabs.export
+            ? []
+            : [
+                  {
+                      label: 'button.save',
+                      onClick: () => formRef.current?.submitSave(),
+                      keepInView: true,
+                  },
+              ];
 
     if (isLoading) return <Loader />;
 

@@ -306,7 +306,12 @@
             "description": "Perioodi kõik arved CSV-failina (semikoolon, komakoht): number, kuupäev, maksetähtaeg, klient, summa, käibemaks ja kokku nagu PDF-il, makstud ja saadetud. Pakkumised jäävad välja.",
             "from": "Alates",
             "to": "Kuni",
-            "download": "Lae alla CSV"
+            "download": "Lae alla CSV",
+            "previousMonth": "Eelmine kuu",
+            "nextMonth": "Järgmine kuu",
+            "customPeriod": "Muu periood",
+            "wholeMonth": "Terve kuu",
+            "backwards": "Periood lõpeb enne algust: vali lõpukuupäev pärast alguskuupäeva."
         }
     },
     "users": {

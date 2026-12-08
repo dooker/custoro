@@ -5,6 +5,16 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 ## Unreleased
 
+### Changed
+
+- **The accountant's export picks a month** (Settings, Export for the accountant; issues 60 and
+  61): it opens on last month, and the arrows step to the month before or after, up to the running
+  month, with its first and last day shown under its name. "Custom period" still picks any From
+  and To, now in Custoro's own calendar instead of the browser's, and says so when To is before
+  From. The export tab no longer shows a Save button that had nothing to save.
+- The calendar of the invoice date shows the chosen day filled in turquoise again, and its month
+  and day names in Estonian when the app is in Estonian.
+
 ## 5.4.5 - 2026-12-05
 
 ### Changed

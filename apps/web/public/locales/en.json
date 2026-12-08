@@ -305,7 +305,12 @@
             "description": "All invoices of the period as a CSV file (semicolons, decimal comma): number, date, due date, customer, net, VAT and total as the PDFs print them, paid and emailed. Offers are left out.",
             "from": "From",
             "to": "To",
-            "download": "Download CSV"
+            "download": "Download CSV",
+            "previousMonth": "Previous month",
+            "nextMonth": "Next month",
+            "customPeriod": "Custom period",
+            "wholeMonth": "Whole month",
+            "backwards": "The period ends before it starts: pick a To date after the From date."
         }
     },
     "users": {

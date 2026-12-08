@@ -20,6 +20,13 @@ export const formattedDate = (input: Date) => {
         .padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')}`;
 };
 
+// YYYY-MM-DD as the app shows a day: dd.mm.yyyy
+export const displayDay = (value: string) => {
+    const [year, month, day] = value.split('-');
+
+    return `${day}.${month}.${year}`;
+};
+
 export const handleError = (error: string) => {
     console.error(`So this happened - ${error}`);
 };

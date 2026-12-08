@@ -305,7 +305,12 @@
             "description": "Every invoice of the period in one CSV scroll (semicolons, decimal comma): number, date, due date, customer, net, VAT and total as the PDFs print them, paid and emailed. Offers stay home.",
             "from": "From",
             "to": "To",
-            "download": "Grab the CSV"
+            "download": "Grab the CSV",
+            "previousMonth": "Back a moon",
+            "nextMonth": "Forward a moon",
+            "customPeriod": "My own dates",
+            "wholeMonth": "The whole moon",
+            "backwards": "Time runs backwards here: pick a To after the From."
         }
     },
     "users": {

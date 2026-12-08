@@ -1,22 +1,117 @@
+@use "src/assets/stylesheets/variables" as variables
 @use "src/assets/stylesheets/helpers/mixins" as mixins
 
 .export
     p
         margin-bottom: 16px
 
-.period
-    // Mobile first: from, to and the language one under the other on a phone, a row from tablet
-    // portrait
+// ‹ November 2026 › with the month's first and last day under its name; the arrows are big
+// enough for a thumb
+.month
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: variables.$grid-gutter
+    max-width: 420px
+    margin-bottom: 16px
+
+.monthName
     display: flex
     flex-direction: column
+    align-items: center
+    gap: 2px
+    text-align: center
+
+    strong
+        font-size: 1.25em
+
+    span
+        font-size: 0.9em
+        opacity: 0.8
+
+.step
+    flex: none
+    display: flex
+    align-items: center
+    justify-content: center
+    width: 44px
+    height: 44px
+    border: 1px solid variables.$green-sea
+    border-radius: 50%
+    background: variables.$white
+    color: variables.$green-sea
+    cursor: pointer
+
+    // The arrow: two sides of a square, turned
+    &::before
+        content: ""
+        width: 10px
+        height: 10px
+        border-right: 2px solid currentColor
+        border-bottom: 2px solid currentColor
+
+    &:hover:not(:disabled)
+        background: variables.$clouds
+
+    &:focus-visible
+        outline: 2px solid variables.$turquoise
+        outline-offset: 2px
+
+    &:disabled
+        opacity: 0.35
+        cursor: default
+
+.previous::before
+    margin-left: 4px
+    transform: rotate(135deg)
+
+.next::before
+    margin-right: 4px
+    transform: rotate(-45deg)
+
+.period
+    // Mobile first: From and To one under the other on a phone, side by side from tablet portrait
+    display: flex
+    flex-direction: column
+    gap: 16px
+    margin-bottom: 16px
+
+    @include mixins.for-tablet-portrait-up
+        flex-direction: row
+
+    > div
+        display: flex
+        flex-direction: column
+        gap: 4px
+
+        @include mixins.for-tablet-portrait-up
+            width: 200px
+
+.error
+    color: variables.$pomegranate
+
+// The switch between a month and a custom period, and the download button: one under the other
+// on a phone (the button the whole width), a row from tablet portrait
+.actions
+    display: flex
+    flex-direction: column-reverse
+    align-items: stretch
     gap: 16px
 
     @include mixins.for-tablet-portrait-up
         flex-direction: row
-        flex-wrap: wrap
-        align-items: flex-end
+        align-items: center
+        justify-content: space-between
+        max-width: 420px
 
-    label
-        display: flex
-        flex-direction: column
-        gap: 4px
+.switch
+    align-self: center
+    padding: 8px 0
+    border: 0
+    background: none
+    color: variables.$belize-hole
+    text-decoration: underline
+    cursor: pointer
+
+    @include mixins.for-tablet-portrait-up
+        align-self: auto
