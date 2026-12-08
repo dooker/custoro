@@ -272,7 +272,8 @@
         "export.rangeTooLong": "Periood saab olla kõige rohkem aasta",
         "offerInvoiced": "Pakkumisest tehti arve",
         "offer.invoiced": "Sellest pakkumisest on arve juba tehtud",
-        "offer.notOffer": "Arveks saab teha ainult pakkumise. Salvesta see enne pakkumisena."
+        "offer.notOffer": "Arveks saab teha ainult pakkumise. Salvesta see enne pakkumisena.",
+        "invoice.fromOffer": "Pakkumisest tehtud arve jääb arveks"
     },
     "settings": {
         "singular": "Seaded",

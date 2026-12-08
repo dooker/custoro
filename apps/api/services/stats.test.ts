@@ -33,6 +33,9 @@ describe("GET /stats", () => {
         expect(invoices.sql).toContain("invoice_items.tenant_id = invoices.tenant_id");
         expect(invoices.sql).toContain("invoices.invoice_type = 'invoice'");
         expect(invoices.sql).toContain("invoices.invoice_date >= ? OR invoices.locked = 0");
+        // An open invoice is due as its PDF says: the customer's period, none means the same day
+        // (components/Invoice/Header.tsx), not the invoice's old copy or 14 days
+        expect(invoices.sql).toMatch(/customers\.payment_period\) AS paymentPeriod/);
         expect(worksheets.params).toEqual([testCaller.tenantId]);
         expect(worksheets.sql).toContain("worksheets.tenant_id = ?");
     });

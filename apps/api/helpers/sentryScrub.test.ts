@@ -133,6 +133,9 @@ describe("webSentryDsn", () => {
         expect(webSentryDsn("")).toBeUndefined();
         expect(webSentryDsn("abc123@o4507.ingest.sentry.io/4508")).toBeUndefined();
         expect(webSentryDsn("http://abc123@o4507.ingest.sentry.io/4508")).toBeUndefined();
+        // Fresh review of PR 80: the browser's CSP sends reports to *.sentry.io only
+        expect(webSentryDsn("https://abc123@sentry.example.test/4508")).toBeUndefined();
+        expect(webSentryDsn("https://abc123@notsentry.io/4508")).toBeUndefined();
         expect(webSentryDsn("https://o4507.ingest.sentry.io/4508")).toBeUndefined();
         expect(webSentryDsn("https://abc123@o4507.ingest.sentry.io/")).toBeUndefined();
     });

@@ -10,9 +10,10 @@ import {
 
 // Invoices only, never offers: of the months the chart shows, and every one not yet paid, however
 // old. The customer's VAT number and payment period as the PDF prints them (services/export.ts):
-// a paid invoice its own copy, an open one the customer as it is now. The lines are added in the
-// database, each rounded to cents as on the PDF (ROUND of an exact DECIMAL is half away from
-// zero on MySQL and MariaDB), so one row comes back per invoice.
+// a paid invoice its own copy, an open one the customer as it is now (no period: due on the
+// invoice date, as on the PDF). The lines are added in the database, each rounded to cents as on
+// the PDF (ROUND of an exact DECIMAL is half away from zero on MySQL and MariaDB), so one row
+// comes back per invoice.
 const billed = "invoices.locked = 1 AND invoices.customer_id IS NOT NULL";
 const invoicesSql = `
     SELECT invoices.invoice_date AS invoiceDate,
@@ -21,7 +22,7 @@ const invoicesSql = `
            IF(${billed}, COALESCE(invoices.customer_vat_number, ''), customers.vat_number) AS vatNumber,
            IF(${billed},
               COALESCE(invoices.customer_payment_period, invoices.payment_period, 14),
-              COALESCE(customers.payment_period, invoices.payment_period, 14)) AS paymentPeriod,
+              customers.payment_period) AS paymentPeriod,
            (SELECT SUM(ROUND(invoice_items.price * invoice_items.quantity, 2))
             FROM invoice_items
             WHERE invoice_items.tenant_id = invoices.tenant_id

@@ -39,7 +39,8 @@ const Details = ({ draft, onChange, customer, receiverName, noVat }: DetailsIF) 
         invoiceType,
     } = draft || {};
     const invoiceDate = rawInvoiceDate || new Date();
-    const isLocked = locked === 1;
+    // A paid invoice, and an offer made into an invoice (issue 59), are only read
+    const isLocked = locked === 1 || !!draft?.invoicedAs;
     const selectedCustomer =
         customer && Number(customer.id) === Number(customerId)
             ? toPickerOption('customers', customer)
@@ -136,8 +137,8 @@ const Details = ({ draft, onChange, customer, receiverName, noVat }: DetailsIF) 
                 {offer ? (
                     <div>
                         <label>{t('invoices.form.type')}</label>
-                        {/* An offer made into an invoice stays an offer (issue 59) */}
-                        {isLocked || draft?.invoicedAs ? (
+                        {/* An offer made into an invoice stays an offer, the invoice an invoice */}
+                        {isLocked || draft?.fromOffer ? (
                             `: ${t(`invoices.form.${invoiceType}`)}`
                         ) : (
                             <Toggle

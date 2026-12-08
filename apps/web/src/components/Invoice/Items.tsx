@@ -13,8 +13,9 @@ const Items = ({ draft, onChange, onAdd }: InvoiceItemsIF) => {
     const { user } = useAuth();
     const { discount } = user || {};
     const [newItem, setNewItem] = useState(false);
-    const { items, locked } = draft || {};
-    const isLocked = locked === 1;
+    const { items, locked, invoicedAs } = draft || {};
+    // A paid invoice, and an offer made into an invoice (issue 59), keep their lines
+    const isLocked = locked === 1 || !!invoicedAs;
 
     // A product picked: it becomes a line and the picker goes away until Add is pressed again
     const handleOnAdd = (product: ProductIF | undefined) => {

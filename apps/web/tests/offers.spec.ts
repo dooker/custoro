@@ -75,6 +75,10 @@ test('an offer is made into an invoice, and each links to the other', async ({ p
     // On the new invoice, which came from the offer
     await expect(page.getByTestId('invoice-from-offer')).toHaveText(`From offer #${offer.number}`);
     await expect(page.getByTestId('offer-make-invoice')).toHaveCount(0);
+    // It stays an invoice: no type switch, but it can still be saved and get lines
+    await expect(page.getByText(/^Invoice Type: Invoice$/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Add', exact: true })).toBeVisible();
     await expect(page).not.toHaveURL(new RegExp(`/invoice/1/${offer.id}/`));
 
     const invoiceNumber = (await page.getByRole('heading', { level: 1 }).textContent())?.replace(
@@ -85,6 +89,9 @@ test('an offer is made into an invoice, and each links to the other', async ({ p
     await page.getByTestId('invoice-from-offer').click();
     await expect(page.getByTestId('offer-invoiced-as')).toHaveText(`Invoiced as #${invoiceNumber}`);
     await expect(page.getByTestId('offer-make-invoice')).toHaveCount(0);
+    // The offer is only read now: no Save, no new lines
+    await expect(page.getByRole('button', { name: 'Save' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Add', exact: true })).toHaveCount(0);
 });
 
 test('the invoice list shows all, only invoices or only offers, and keeps the choice', async ({

@@ -271,7 +271,8 @@
         "export.rangeTooLong": "Even the bean counter stops at one year",
         "offerInvoiced": "Ka-ching! The offer is an invoice now",
         "offer.invoiced": "This promise was already turned into money",
-        "offer.notOffer": "Only an offer can grow up into an invoice. Save it as an offer first."
+        "offer.notOffer": "Only an offer can grow up into an invoice. Save it as an offer first.",
+        "invoice.fromOffer": "Once an invoice, always an invoice"
     },
     "settings": {
         "singular": "Settings",

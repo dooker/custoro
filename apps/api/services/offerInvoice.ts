@@ -15,7 +15,8 @@ export const offerInvoicedMessage = "offer.invoiced";
  *
  * One transaction: the offer row is locked first, so two clicks make one invoice (the unique key
  * on invoiced_as stops a second as well). A worksheet billed on the offer moves to the invoice: it
- * is billed once, and the invoice is where it is billed now.
+ * is billed once, and the invoice is where it is billed now; a paid offer keeps its worksheets.
+ * Afterwards the offer cannot be changed (refuseLockedInvoice in services/invoice.ts).
  */
 export const postInvoiceFromOffer = async (request: Request) => {
     const {
@@ -30,7 +31,7 @@ export const postInvoiceFromOffer = async (request: Request) => {
         "post.newInvoice",
         async (connection) => {
             const [offers] = await connection.query<RowDataPacket[]>(
-                `SELECT invoice_type, invoiced_as, customer_id, payment_type
+                `SELECT invoice_type, invoiced_as, customer_id, payment_type, locked
                  FROM invoices
                  WHERE tenant_id = ?
                    AND id = ?
@@ -74,8 +75,11 @@ export const postInvoiceFromOffer = async (request: Request) => {
                      FOR UPDATE;`,
                 [tenantId, id]
             );
+            // A paid offer is locked: its lines and its worksheets stay as they are, and the
+            // invoice gets the lines without the worksheets (fresh review of PR 80)
+            const paid = Number(offer.locked) === 1;
             const lines: InvoiceLineIF[] = items.map((item) => ({
-                worksheetId: item.worksheet_id,
+                worksheetId: paid ? null : item.worksheet_id,
                 productId: item.product_id,
                 quantity: item.quantity,
                 code: item.code,
@@ -86,21 +90,23 @@ export const postInvoiceFromOffer = async (request: Request) => {
                 comment: item.comment
             }));
 
-            // The worksheets leave the offer before the invoice bills them
-            await connection.query(
-                `UPDATE worksheets
-                 SET invoice = NULL
-                 WHERE tenant_id = ?
-                   AND invoice = ?;`,
-                [tenantId, id]
-            );
-            await connection.query(
-                `UPDATE invoice_items
-                 SET worksheet_id = NULL
-                 WHERE tenant_id = ?
-                   AND invoice_id = ?;`,
-                [tenantId, id]
-            );
+            // The worksheets leave an open offer before the invoice bills them
+            if (!paid) {
+                await connection.query(
+                    `UPDATE worksheets
+                     SET invoice = NULL
+                     WHERE tenant_id = ?
+                       AND invoice = ?;`,
+                    [tenantId, id]
+                );
+                await connection.query(
+                    `UPDATE invoice_items
+                     SET worksheet_id = NULL
+                     WHERE tenant_id = ?
+                       AND invoice_id = ?;`,
+                    [tenantId, id]
+                );
+            }
 
             const invoice = await insertInvoiceWithNextNumber(connection, {
                 tenantId,

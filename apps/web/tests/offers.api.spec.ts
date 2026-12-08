@@ -199,6 +199,65 @@ test('an offer made into an invoice cannot be switched to an invoice itself', as
     expect((await getInvoice(offer.id)).invoiceType).toBe('offer');
 });
 
+test('an offer made into an invoice keeps its lines, so nothing is added that is billed nowhere', async () => {
+    const offer = await makeOffer();
+    const before = await getInvoice(offer.id);
+
+    await call('post', `/invoice/from-offer/${offer.id}`);
+
+    const refused = { success: false, message: 'offer.invoiced' };
+    const line = before.items[0].id as number;
+
+    expect(
+        await call('put', `/invoice/${offer.id}`, {
+            invoiceId: offer.id,
+            items: [{ productId: offer.product, quantity: 1 }],
+        })
+    ).toEqual(refused);
+    expect(await call('put', `/invoice/${offer.id}/${line}`, { value: 9 })).toEqual(refused);
+    expect(await call('delete', `/invoice/${offer.id}/${line}`)).toEqual(refused);
+    expect((await getInvoice(offer.id)).items).toEqual(before.items);
+});
+
+test('an invoice made from an offer stays an invoice, so it is not made into one again', async () => {
+    const offer = await makeOffer();
+    const made = await call('post', `/invoice/from-offer/${offer.id}`);
+    const invoice = await getInvoice(made.lastId);
+    const details = (invoiceType: string) => ({
+        id: made.lastId,
+        customerId: offer.customer,
+        number: invoice.number,
+        invoiceDate: invoice.invoiceDate.slice(0, 10),
+        paymentType: 'transfer',
+        invoiceType,
+    });
+
+    expect(await call('put', '/invoice', details('offer'))).toEqual({
+        success: false,
+        message: 'invoice.fromOffer',
+    });
+    expect((await getInvoice(made.lastId)).invoiceType).toBe('invoice');
+    // Its other details still change
+    expect(await call('put', '/invoice', details('invoice'))).toEqual({ success: true });
+    expect((await getInvoice(made.lastId)).paymentType).toBe('transfer');
+});
+
+test('a paid offer becomes an invoice and keeps its lines and worksheet', async () => {
+    const offer = await makeOffer();
+
+    expect(await call('put', `/invoice/paid/${offer.id}`, {})).toMatchObject({ success: true });
+
+    const before = await getInvoice(offer.id);
+    const made = await call('post', `/invoice/from-offer/${offer.id}`);
+
+    expect(made).toMatchObject({ success: true });
+    expect((await getInvoice(offer.id)).items).toEqual(before.items);
+    expect(JSON.stringify(await call('get', `/worksheet/${offer.worksheet}`))).toContain(
+        `"invoice":${offer.id}`
+    );
+    expect((await getInvoice(made.lastId)).items).toHaveLength(before.items.length);
+});
+
 test('only an offer of the company is made into an invoice', async () => {
     const invoice = (await call('post', '/invoice', {})).lastId as number;
 

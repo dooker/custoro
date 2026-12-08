@@ -31,7 +31,7 @@ const refuseLockedInvoice = async (
     invoiceId: unknown
 ) => {
     const [rows] = await connection.query<RowDataPacket[]>(
-        `SELECT locked
+        `SELECT locked, invoiced_as
          FROM invoices
          WHERE tenant_id = ?
            AND id = ?
@@ -45,6 +45,12 @@ const refuseLockedInvoice = async (
 
     if (rows.some((row) => Number(row.locked) === 1)) {
         throw new TransactionRefusal(lockedInvoiceMessage);
+    }
+
+    // An offer made into an invoice stays as it was sent: a line or worksheet added to it later
+    // would be billed nowhere (issue 59, fresh review of PR 80)
+    if (rows.some((row) => row.invoiced_as !== null && row.invoiced_as !== undefined)) {
+        throw new TransactionRefusal(offerInvoicedMessage);
     }
 };
 
@@ -412,19 +418,20 @@ export const putSingleData = async (request: Request) => {
         async (connection) => {
             await refuseLockedInvoice(connection, tenantId, id);
 
-            // An offer made into an invoice stays an offer: switched to an invoice it would be
-            // the same sale billed twice (issue 59)
-            if (invoiceType !== "offer") {
-                const [rows] = await connection.query<RowDataPacket[]>(
-                    `SELECT invoiced_as
+            // An invoice made from an offer stays an invoice: switched to an offer it would leave the
+            // offer pointing to an offer, drop out of the export, and could be made into an
+            // invoice again (fresh review of PR 80). The offer itself is refused above.
+            if (invoiceType === "offer") {
+                const [offers] = await connection.query<RowDataPacket[]>(
+                    `SELECT id
                      FROM invoices
                      WHERE tenant_id = ?
-                       AND id = ?;`,
+                       AND invoiced_as = ?;`,
                     [tenantId, id]
                 );
 
-                if (rows[0]?.invoiced_as !== null && rows[0]?.invoiced_as !== undefined) {
-                    throw new TransactionRefusal(offerInvoicedMessage);
+                if (offers.length) {
+                    throw new TransactionRefusal("invoice.fromOffer");
                 }
             }
 

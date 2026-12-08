@@ -271,7 +271,8 @@
         "export.rangeTooLong": "The period can be at most a year",
         "offerInvoiced": "Invoice made from the offer",
         "offer.invoiced": "This offer has already been made into an invoice",
-        "offer.notOffer": "Only an offer can be made into an invoice. Save it as an offer first."
+        "offer.notOffer": "Only an offer can be made into an invoice. Save it as an offer first.",
+        "invoice.fromOffer": "An invoice made from an offer stays an invoice"
     },
     "settings": {
         "singular": "Settings",

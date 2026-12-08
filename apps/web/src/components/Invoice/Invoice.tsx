@@ -44,8 +44,8 @@ const Invoice = () => {
         onClick: () => navigate(listHref),
         classname: 'secondary',
     };
-    // A paid invoice cannot be changed: no Save
-    const buttons = [...(locked === 1 ? [] : [saveButton]), goBackButton];
+    // A paid invoice, and an offer made into an invoice, cannot be changed: no Save
+    const buttons = [...(locked === 1 || invoice?.invoicedAs ? [] : [saveButton]), goBackButton];
 
     if (isLoading) return <Loader />;
     if (!isNew && !invoice) return <PageNotFound />;

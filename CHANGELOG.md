@@ -11,15 +11,19 @@ version number, kept in each app's `package.json`. The web app shows this file o
   creates a new invoice with the next invoice number, today's date, today's VAT rate and the
   offer's customer, payment type and lines, after asking first. The offer stays as it was sent and
   says "Invoiced as #N" with a link; the invoice says "From offer #N". An offer can be made into
-  one invoice, and is then no longer switched to an invoice itself. The invoice list can show all,
-  only invoices or only offers (kept in the address with the search), and an offer carries an
-  "Offer" tag in every list. **Existing databases must run the new migration**
-  (`invoices.invoiced_as`, a unique key and a foreign key; nothing to fix by hand).
+  one invoice; after that the offer cannot be changed (it stays an offer, keeps its lines and
+  details), and the invoice made from it stays an invoice. A paid offer keeps its worksheets; the
+  invoice gets its lines. The invoice list can show all, only invoices or only offers (kept in the
+  address with the search), and an offer carries an "Offer" tag in every list. **Existing
+  databases must run the new migration** (`invoices.invoiced_as`, a unique key and a foreign key;
+  nothing to fix by hand).
 - **The dashboard opens with the numbers that matter** (issue 53): billed this month next to last
   month (without VAT), what is not paid and what is overdue (with VAT, and how many invoices), the
   worksheets not on an invoice yet, and a bar chart of the last 12 months billed. Offers never
-  count. The amounts are rounded as on the PDFs and match the accountant's export. The latest
-  products, customers, worksheets and invoices follow below them. New endpoint `GET /stats`.
+  count. The amounts are rounded as on the PDFs and match the accountant's export; an open invoice
+  is overdue when its PDF says so (the customer's payment period, none: due on the invoice date).
+  The latest products, customers, worksheets and invoices follow below them. New endpoint
+  `GET /stats`.
 - **Place your avatar before it is uploaded** (issue 63): after picking a photo on the profile,
   a dialog shows it under the circle it will appear in; drag it (or use the arrow keys) and zoom
   with the slider (or + and −), then "Use photo". Only that 256 px square is uploaded, about 20 KB
@@ -28,7 +32,8 @@ version number, kept in each app's `package.json`. The web app shows this file o
   its Sentry DSN when it starts, so the prebuilt server bundle (Zone.ee) and the release images
   report browser errors too; until now only a web image built with `WEB_SENTRY_DSN` did. **To
   turn error reports on, set `SENTRY_DSN` (a Node.js project in Sentry) and `WEB_SENTRY_DSN` (a
-  browser project) in `.env.production` and restart the API.** Empty, nothing is sent.
+  browser project) in `.env.production` and restart the API.** Empty, nothing is sent. The web
+  app takes a sentry.io DSN only (its security policy sends reports nowhere else).
 
 ### Changed
 

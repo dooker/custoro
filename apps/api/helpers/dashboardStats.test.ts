@@ -85,6 +85,19 @@ describe("dashboardStats", () => {
         expect(stats.openWorksheets).toBe(3);
     });
 
+    it("takes a customer without a payment period as due on the invoice date, as the PDF does", () => {
+        const stats = dashboardStats(
+            [
+                row({ locked: 0, invoiceDate: "2026-12-08 00:00:00", paymentPeriod: null }),
+                row({ locked: 0, invoiceDate: "2026-12-07 00:00:00", paymentPeriod: null })
+            ],
+            0,
+            "2026-12-08"
+        );
+
+        expect(stats.overdue.count).toBe(1);
+    });
+
     it("counts an invoice without lines as zero", () => {
         const stats = dashboardStats([row({ net: null, locked: 0 })], 0, "2026-12-08");
 

@@ -20,6 +20,7 @@ const offerRow = (parts: object = {}) => ({
     invoiced_as: null,
     customer_id: 3,
     payment_type: "cash",
+    locked: 0,
     ...parts
 });
 
@@ -78,6 +79,26 @@ describe("POST /invoice/from-offer/:id", () => {
             "7"
         ]);
         expect(fake.connection.commit).toHaveBeenCalled();
+    });
+
+    it("moves the worksheets of an open offer to the invoice", async () => {
+        respond(offerRow());
+
+        await postInvoiceFromOffer(request());
+
+        expect(fake.statements(/UPDATE worksheets\s+SET invoice = NULL/)).toHaveLength(1);
+        expect(fake.statements(/UPDATE invoice_items\s+SET worksheet_id = NULL/)).toHaveLength(1);
+    });
+
+    it("leaves a paid offer as it is: its worksheets stay, the invoice gets the lines only", async () => {
+        respond(offerRow({ locked: 1 }));
+
+        expect(await postInvoiceFromOffer(request())).toMatchObject({ success: true });
+        expect(fake.statements(/SET invoice = NULL/)).toHaveLength(0);
+        expect(fake.statements(/SET worksheet_id = NULL/)).toHaveLength(0);
+        expect(fake.statements(/INSERT INTO invoice_items/)[0].params).toEqual([
+            [[testCaller.tenantId, null, 2, 99, 2, "H", "Hour", 30, 25, "h", ""]]
+        ]);
     });
 
     it.each([
