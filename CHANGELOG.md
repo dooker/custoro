@@ -9,10 +9,11 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 - **An accepted offer becomes an invoice with one button** (issue 59): "Make invoice" on an offer
   creates a new invoice with the next invoice number, today's date, today's VAT rate and the
-  offer's customer, payment type and lines, after asking first. The offer stays as it was sent and
-  says "Invoiced as #N" with a link; the invoice says "From offer #N". An offer can be made into
-  one invoice; after that the offer cannot be changed (it stays an offer, keeps its lines and
-  details), and the invoice made from it stays an invoice. A paid offer keeps its worksheets; the
+  offer's customer, payment type and lines, after asking first (and after saving what was just
+  typed). The offer stays as it was sent and says "Invoiced as #N" with a link; the invoice says
+  "From offer #N". An offer can be made into one invoice; after that the offer cannot be changed
+  (it stays an offer, keeps its lines, details and customer as sent, and is no longer offered to
+  worksheets), and the invoice made from it stays an invoice. A paid offer keeps its worksheets; the
   invoice gets its lines. The invoice list can show all, only invoices or only offers (kept in the
   address with the search), and an offer carries an "Offer" tag in every list. **Existing
   databases must run the new migration** (`invoices.invoiced_as`, a unique key and a foreign key;
@@ -52,8 +53,8 @@ version number, kept in each app's `package.json`. The web app shows this file o
 - **The accountant's export picks a month** (Settings, Export for the accountant; issues 60 and
   61): it opens on last month, and the arrows step to the month before or after, up to the running
   month, with its first and last day shown under its name. "Custom period" still picks any From
-  and To, now in Custoro's own calendar instead of the browser's, and says so when To is before
-  From. The export tab no longer shows a Save button that had nothing to save.
+  and To, now in Custoro's own calendar instead of the browser's (Escape closes it), and says so
+  when To is before From. The export tab no longer shows a Save button that had nothing to save.
 - The calendar of the invoice date shows the chosen day filled in turquoise again, and its month
   and day names in Estonian when the app is in Estonian.
 
@@ -61,8 +62,8 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 - On an iPhone and in Safari, every second pick in the settings' section list (below 900 px) was
   lost: the list closed before the tap reached the section. Found in a review of 5.4.0 (issue 51).
-- The phone menu no longer closes by itself when the list under it moves to another page because
-  the turned screen fits fewer rows.
+- The phone menu no longer closes by itself when the list under it (a customer's worksheets too)
+  moves to another page because the turned screen fits fewer rows.
 - A tap outside the open date calendar or PDF menu no longer goes unnoticed when the page redraws
   during the tap (a PDF finishing loading).
 
