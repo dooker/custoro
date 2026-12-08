@@ -202,8 +202,13 @@ test('an offer made into an invoice cannot be switched to an invoice itself', as
 test('an offer made into an invoice keeps its lines, so nothing is added that is billed nowhere', async () => {
     const offer = await makeOffer();
     const before = await getInvoice(offer.id);
+    const made = await call('post', `/invoice/from-offer/${offer.id}`);
 
-    await call('post', `/invoice/from-offer/${offer.id}`);
+    // A worksheet is offered the invoice, not the offer, to be added to
+    const targets = (await call('get', `/invoice/all/${offer.customer}`)).data as { id: number }[];
+
+    expect(targets.map(({ id }) => id)).toContain(made.lastId);
+    expect(targets.map(({ id }) => id)).not.toContain(offer.id);
 
     const refused = { success: false, message: 'offer.invoiced' };
     const line = before.items[0].id as number;

@@ -102,6 +102,8 @@ export const getSingle = async (request: Request) => {
     };
 };
 
+// The customer's invoices a worksheet can still be added to: not paid, and no offer that was made
+// into an invoice (it cannot change any more, see refuseLockedInvoice)
 export const getMultiplePerCustomer = async (request: Request) => {
     const {
         params: { customer },
@@ -115,6 +117,7 @@ export const getMultiplePerCustomer = async (request: Request) => {
               WHERE invoices.tenant_id = ?
                 AND invoices.customer_id = ?
                 AND locked = '0'
+                AND invoiced_as IS NULL
               ORDER BY number + 0 DESC;`,
         params: [tenantOf(request), String(customer)],
         logger: "Get invoices for customer"

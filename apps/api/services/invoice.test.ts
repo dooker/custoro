@@ -16,6 +16,7 @@ vi.mock("../helper/query", async (importOriginal) => ({
 const {
     buildInvoiceLines,
     deleteSingleItem,
+    getMultiplePerCustomer,
     markAsPaid,
     postSingle,
     putSingle,
@@ -634,6 +635,20 @@ describe("an invoice made from an offer (issue 59)", () => {
             success: true
         });
         expect(fake.statements(/invoiced_as = \?/)).toHaveLength(0);
+    });
+});
+
+describe("getMultiplePerCustomer (where a worksheet can be added)", () => {
+    it("offers the customer's open invoices only, no offer made into an invoice", async () => {
+        queryMock.mockResolvedValue({ success: true, data: [] });
+
+        await getMultiplePerCustomer(request({ params: { customer: "5" } }));
+
+        const [{ sql, params }] = queryMock.mock.calls.map(([call]) => call);
+
+        expect(sql).toContain("locked = '0'");
+        expect(sql).toContain("invoiced_as IS NULL");
+        expect(params).toEqual([testCaller.tenantId, "5"]);
     });
 });
 
