@@ -11,6 +11,7 @@ import { useFitRows } from '../../../hooks/useFitRows';
 import { type ListParams, useResourceList } from '../../../hooks/useResourceList';
 import { useDeleteItem } from '../../../hooks/useDeleteItem';
 import type { HeaderButtonIF } from '../../../types/header';
+import styles from './List.module.sass';
 
 interface ListPageIF<T extends { id: number }> {
     // The resource: the section's class, the cache key and the delete
@@ -35,6 +36,9 @@ interface ListPageIF<T extends { id: number }> {
     tableClassName?: string;
     // Above the table, such as an explanation
     intro?: ReactNode;
+    // Choices that narrow the list, sent to the API as `type` and kept in the address (?type=);
+    // the first is usually everything (value '')
+    filters?: { value: string; label: string; testId?: string }[];
 }
 
 /**
@@ -57,12 +61,15 @@ const ListPage = <T extends { id: number }>({
     rowClassName,
     tableClassName,
     intro,
+    filters,
 }: ListPageIF<T>) => {
     const { t } = useSafeTranslation();
     const navigate = useNavigate();
     const page = pageFromParam(useParams().page);
     const pageHref = (number: number) => `${path}${number}/`;
-    const { keyword, setKeyword, withParams } = useListParams(pageHref);
+    const { keyword, setKeyword, filter: asked, setFilter, withParams } = useListParams(pageHref);
+    // A filter the list does not have (an old or typed address) shows everything, as the API does
+    const filter = filters?.some(({ value }) => value === asked) ? asked : '';
     const listPageHref = (number: number) => withParams(pageHref(number));
     const fit = useFitRows(page, listPageHref);
     const { promptDelete } = useDeleteItem([resource]);
@@ -73,7 +80,7 @@ const ListPage = <T extends { id: number }>({
             page,
             limit: fit.size,
             keyword,
-            params,
+            params: filters && filter ? { ...params, type: filter } : params,
         },
         { prefetchNext: true }
     );
@@ -117,7 +124,32 @@ const ListPage = <T extends { id: number }>({
                 page={page}
                 pageHref={listPageHref}
                 fit={fit}
-                heading={intro}
+                heading={
+                    filters ? (
+                        <>
+                            <div
+                                className={styles.filters}
+                                role="group"
+                                aria-label={t('list.filter')}
+                            >
+                                {filters.map(({ value, label, testId }) => (
+                                    <button
+                                        key={value}
+                                        type="button"
+                                        aria-pressed={filter === value}
+                                        onClick={() => setFilter(value)}
+                                        data-testid={testId}
+                                    >
+                                        {t(label)}
+                                    </button>
+                                ))}
+                            </div>
+                            {intro}
+                        </>
+                    ) : (
+                        intro
+                    )
+                }
             >
                 {(rows) => (
                     <ListTable<T>

@@ -333,6 +333,17 @@ test("another company's invoice cannot be emailed or made into a PDF", async () 
     expect((await mailsTo(request, customerEmail)).length).toBe(before);
 });
 
+test("another company's offer cannot be made into an invoice", async () => {
+    const { a, b } = companies;
+    const before = (await call(a.token, 'get', '/invoice/last/')).data;
+
+    expect(await call(a.token, 'post', `/invoice/from-offer/${b.invoice}`)).toEqual({
+        success: false,
+        message: 'notFound',
+    });
+    expect((await call(a.token, 'get', '/invoice/last/')).data).toBe(before);
+});
+
 test("each company's PDF of its invoice 1 is its own file behind its own link", async () => {
     const pdfs: Buffer[] = [];
 
@@ -364,6 +375,17 @@ test("the accountant's export holds the company's own invoices only", async () =
 
     expect(csv).toContain(`${a.name} customer`);
     expect(csv).not.toContain(b.name);
+});
+
+test("the dashboard's numbers are the company's own invoices only", async () => {
+    for (const company of Object.values(companies)) {
+        const { data } = await call(company.token, 'get', '/stats');
+
+        // Its one invoice of today: 2 x 10.00, not paid, due in 14 days
+        expect(data.billed.thisMonth).toBe(2000);
+        expect(data.unpaid.count).toBe(1);
+        expect(data.overdue.count).toBe(0);
+    }
 });
 
 test("only the owner reaches the owner page, and a switched-off company's people are out at once", async () => {

@@ -8,6 +8,10 @@ $toggle-size: variables.$menu-toggle-size
 // Mobile first: on a phone the menu opens over the whole screen from the toggle in the header's
 // corner; from tablet landscape (900px) it is the sidebar the page sits next to
 .sidebar
+    // The page grid's first two rows, the whole height, on the menu's colour
+    grid-row: 1 / 3
+    height: 100%
+    background: variables.$midnight-blue
     // Out of the page's grid, at its top: the toggle scrolls away with the header (which is not
     // sticky on a phone); the open menu places itself on the screen
     position: absolute

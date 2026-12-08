@@ -24,6 +24,24 @@ describe('useDebounce', () => {
         expect(callback).toHaveBeenCalledExactlyOnceWith('ab');
     });
 
+    // Copilot review of PR 80: "Make invoice" right after a quantity was typed copied the old one
+    it('makes the waiting call at once on flush, and only once', () => {
+        const callback = vi.fn();
+        const { result } = renderHook(() => useDebounce(callback, 350));
+
+        result.current.flush();
+        expect(callback).not.toHaveBeenCalled();
+
+        result.current('a');
+        result.current('ab');
+        result.current.flush();
+        expect(callback).toHaveBeenCalledExactlyOnceWith('ab');
+
+        vi.advanceTimersByTime(350);
+        result.current.flush();
+        expect(callback).toHaveBeenCalledOnce();
+    });
+
     // Copilot review of PR 46: a search typed just before the page size changed was sent with the
     // old size, because the timer called the callback of the render it was started in
     it('calls the newest callback, not the one of the render the call was made in', () => {

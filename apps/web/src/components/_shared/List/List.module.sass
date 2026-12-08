@@ -61,3 +61,44 @@
     background: variables.$white
     font-size: 14px
     color: variables.$asbestos
+
+// A list's filter (ListPage filters): one row of choices above the table, the chosen one filled
+.filters
+    display: flex
+    gap: 0
+    padding: variables.$grid-gutter variables.$grid-gutter 0
+
+    button
+        min-height: 36px
+        padding: 0 variables.$grid-gutter
+        border: 1px solid variables.$turquoise
+        background: variables.$white
+        color: variables.$green-sea
+        font: inherit
+        font-size: 14px
+
+        & + button
+            border-left: 0
+
+        &:first-child
+            border-radius: 4px 0 0 4px
+
+        &:last-child
+            border-radius: 0 4px 4px 0
+
+        &:hover
+            background: variables.$hover
+
+        &:focus-visible
+            outline: 2px solid variables.$midnight-blue
+            outline-offset: 2px
+
+        &[aria-pressed="true"]
+            background: variables.$green-sea
+            border-color: variables.$green-sea
+            color: variables.$white
+
+    // A phone: the choices share the width
+    @include mixins.for-phone-only
+        button
+            flex: 1 1 0

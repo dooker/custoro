@@ -16,6 +16,7 @@ vi.mock("../helper/query", async (importOriginal) => ({
 const {
     buildInvoiceLines,
     deleteSingleItem,
+    getMultiplePerCustomer,
     markAsPaid,
     postSingle,
     putSingle,
@@ -51,8 +52,8 @@ const respondWith = (respond: (sql: string, params: unknown[]) => unknown) =>
     fake.respondWith((sql, params) => {
         const answer = respond(sql, params);
 
-        return /SELECT locked\s+FROM invoices/.test(sql) && !Array.isArray(answer)
-            ? [{ locked: 0 }]
+        return /SELECT locked\b[\s\S]*?FROM invoices/.test(sql) && !Array.isArray(answer)
+            ? [{ locked: 0, invoiced_as: null }]
             : answer;
     });
 
@@ -543,6 +544,111 @@ describe("a paid invoice", () => {
         expect(check.sql).toContain("FOR UPDATE");
         expect(check.sql).toContain("tenant_id = ?");
         expect(check.params).toEqual([1, "12"]);
+    });
+});
+
+describe("an offer made into an invoice (issue 59)", () => {
+    beforeEach(() => {
+        queryMock.mockImplementation(async ({ sql }: { sql: string }) => {
+            if (/FROM products/.test(sql)) return { success: true, data: [cable] };
+            if (/FROM customers/.test(sql)) return { success: true, data: [{ paymentPeriod: 30 }] };
+
+            return { success: true, data: [{ value: "24" }] };
+        });
+        respondWith((sql) =>
+            /SELECT locked/.test(sql) ? [{ locked: 0, invoiced_as: 44 }] : { affectedRows: 1 }
+        );
+    });
+
+    const changes = () => fake.statements(/^\s*(UPDATE|INSERT|DELETE)/);
+    const refused = { success: false, message: "offer.invoiced" };
+
+    it("gets no new line or worksheet, so nothing is added that the invoice does not bill", async () => {
+        expect(
+            await putSingle(
+                request({ body: { invoiceId: 12, items: [{ productId: 3, quantity: 1 }] } })
+            )
+        ).toEqual(refused);
+        expect(changes()).toHaveLength(0);
+    });
+
+    it("keeps its lines and their quantities", async () => {
+        expect(
+            await putSingleItem(
+                request({ params: { invoiceId: "12", id: "99" }, body: { value: 5 } })
+            )
+        ).toEqual(refused);
+        expect(await deleteSingleItem(request({ params: { invoiceId: "12", id: "99" } }))).toEqual(
+            refused
+        );
+        expect(changes()).toHaveLength(0);
+    });
+
+    it("keeps its details", async () => {
+        const body = {
+            id: 12,
+            number: "12",
+            customerId: 5,
+            invoiceDate: "2026-12-08",
+            paymentType: "cash",
+            invoiceType: "offer",
+            items: []
+        };
+
+        expect(await putSingleData(request({ body }))).toEqual(refused);
+        expect(changes()).toHaveLength(0);
+    });
+});
+
+describe("an invoice made from an offer (issue 59)", () => {
+    const body = (invoiceType: string) => ({
+        id: 44,
+        number: "44",
+        customerId: 5,
+        invoiceDate: "2026-12-08",
+        paymentType: "cash",
+        invoiceType,
+        items: []
+    });
+
+    beforeEach(() => {
+        queryMock.mockImplementation(async ({ sql }: { sql: string }) =>
+            /FROM customers/.test(sql)
+                ? { success: true, data: [{ paymentPeriod: 30 }] }
+                : { success: true, data: [] }
+        );
+        // offer 12 points to this invoice
+        respondWith((sql) => (/invoiced_as = \?/.test(sql) ? [{ id: 12 }] : {}));
+    });
+
+    it("stays an invoice: switched to an offer it could be made into an invoice again", async () => {
+        expect(await putSingleData(request({ body: body("offer") }))).toEqual({
+            success: false,
+            message: "invoice.fromOffer"
+        });
+        expect(fake.statements(/UPDATE invoices/)).toHaveLength(0);
+        expect(fake.statements(/invoiced_as = \?/)[0].params).toEqual([1, 44]);
+    });
+
+    it("still saves its other details", async () => {
+        expect(await putSingleData(request({ body: body("invoice") }))).toEqual({
+            success: true
+        });
+        expect(fake.statements(/invoiced_as = \?/)).toHaveLength(0);
+    });
+});
+
+describe("getMultiplePerCustomer (where a worksheet can be added)", () => {
+    it("offers the customer's open invoices only, no offer made into an invoice", async () => {
+        queryMock.mockResolvedValue({ success: true, data: [] });
+
+        await getMultiplePerCustomer(request({ params: { customer: "5" } }));
+
+        const [{ sql, params }] = queryMock.mock.calls.map(([call]) => call);
+
+        expect(sql).toContain("locked = '0'");
+        expect(sql).toContain("invoiced_as IS NULL");
+        expect(params).toEqual([testCaller.tenantId, "5"]);
     });
 });
 

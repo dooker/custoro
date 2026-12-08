@@ -148,6 +148,7 @@ const Profile = () => {
                         value={draft.avatar}
                         onChange={onChange}
                         type="image"
+                        crop
                         callback={() => onChange({ name: 'avatar', value: null })}
                         callbackParam={draft?.id || 0}
                         resource={RESOURCE.PROFILE}

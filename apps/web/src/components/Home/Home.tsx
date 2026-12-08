@@ -10,6 +10,7 @@ import type { InvoiceWithCustomerIF, ProductIF, WorksheetIF } from '../../types'
 import type { CustomerIF } from '../../types/customer';
 import { PATHS, RESOURCE } from '../../variables';
 import { menuItems } from '../_shared/Navigation/Navigation';
+import Stats from './Stats';
 import styles from './Home.module.sass';
 
 // The newest first; worksheets and invoices are listed newest first anyway
@@ -22,7 +23,7 @@ const fromMenu = (resource: string) => {
     return { href: link, icon: Icon };
 };
 
-// The dashboard: the latest of each list. It has its own title and no buttons: the small lists
+// The dashboard: the numbers that matter first (Stats), then the latest of each list. It has its own title and no buttons: the small lists
 // never change the header (they did, and the last one to load won).
 const Home = () => {
     const { t } = useSafeTranslation();
@@ -32,42 +33,46 @@ const Home = () => {
         <>
             <Header title={t('home.dashboard')} />
 
-            {/* The menu's order (Navigation menuItems) */}
             <div className={styles.dashboard}>
-                <ListWidget<ProductIF>
-                    resource={RESOURCE.PRODUCTS}
-                    path={PATHS.PRODUCTS}
-                    title="products.plural"
-                    {...fromMenu(RESOURCE.PRODUCTS)}
-                    columns={productColumns(!!Number(user?.discount))}
-                    rowHref={(row) => productHref(row)}
-                    params={newestFirst}
-                />
-                <ListWidget<CustomerIF>
-                    resource={RESOURCE.CUSTOMERS}
-                    path={PATHS.CUSTOMERS}
-                    title="customers.plural"
-                    {...fromMenu(RESOURCE.CUSTOMERS)}
-                    columns={customerColumns}
-                    rowHref={(row) => customerHref(row)}
-                    params={newestFirst}
-                />
-                <ListWidget<WorksheetIF>
-                    resource={RESOURCE.WORKSHEETS}
-                    path={PATHS.WORKSHEETS}
-                    title="worksheets.plural"
-                    {...fromMenu(RESOURCE.WORKSHEETS)}
-                    columns={worksheetCustomerColumns}
-                    rowHref={(row) => worksheetCustomerHref(row)}
-                />
-                <ListWidget<InvoiceWithCustomerIF>
-                    resource={RESOURCE.INVOICES}
-                    path={PATHS.INVOICES}
-                    title="invoices.plural"
-                    {...fromMenu(RESOURCE.INVOICES)}
-                    columns={invoiceColumns()}
-                    rowHref={(row) => invoiceHref(row)}
-                />
+                <Stats />
+
+                {/* The menu's order (Navigation menuItems) */}
+                <div className={styles.lists}>
+                    <ListWidget<ProductIF>
+                        resource={RESOURCE.PRODUCTS}
+                        path={PATHS.PRODUCTS}
+                        title="products.plural"
+                        {...fromMenu(RESOURCE.PRODUCTS)}
+                        columns={productColumns(!!Number(user?.discount))}
+                        rowHref={(row) => productHref(row)}
+                        params={newestFirst}
+                    />
+                    <ListWidget<CustomerIF>
+                        resource={RESOURCE.CUSTOMERS}
+                        path={PATHS.CUSTOMERS}
+                        title="customers.plural"
+                        {...fromMenu(RESOURCE.CUSTOMERS)}
+                        columns={customerColumns}
+                        rowHref={(row) => customerHref(row)}
+                        params={newestFirst}
+                    />
+                    <ListWidget<WorksheetIF>
+                        resource={RESOURCE.WORKSHEETS}
+                        path={PATHS.WORKSHEETS}
+                        title="worksheets.plural"
+                        {...fromMenu(RESOURCE.WORKSHEETS)}
+                        columns={worksheetCustomerColumns}
+                        rowHref={(row) => worksheetCustomerHref(row)}
+                    />
+                    <ListWidget<InvoiceWithCustomerIF>
+                        resource={RESOURCE.INVOICES}
+                        path={PATHS.INVOICES}
+                        title="invoices.plural"
+                        {...fromMenu(RESOURCE.INVOICES)}
+                        columns={invoiceColumns()}
+                        rowHref={(row) => invoiceHref(row)}
+                    />
+                </div>
             </div>
         </>
     );

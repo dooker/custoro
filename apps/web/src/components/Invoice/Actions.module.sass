@@ -1,19 +1,24 @@
 @use "src/assets/stylesheets/variables" as variables
 @use "src/assets/stylesheets/helpers/mixins" as mixins
 
-.actionsWrapper
+// The invoice's buttons, and under them when it was last emailed. A header inside .component, whose
+// own header rules (general.sass: a centred row from tablet landscape, z-index 11) these replace:
+// the global .component in the selector outranks them without !important
+:global(.component) header.actionsWrapper
     border-top: 1px solid variables.$green-sea
-    // TODO [KAN-153]  !important to oweride the styles from the general-table class
-    justify-content: flex-end !important
+    justify-content: flex-end
     display: flex
-    // The buttons, and under them when the invoice was last emailed; !important as above, over
-    // .component header's row
-    flex-direction: column !important
-    align-items: stretch !important
-    gap: 8px
+    flex-direction: column
+    align-items: stretch
+    // 12px between the buttons and the emailed date under them, 8px between the buttons
+    gap: variables.$grid-gutter 8px
 
     @include mixins.for-tablet-portrait-up
-        align-items: flex-end !important
+        align-items: flex-end
+
+    // Over the lines below while the PDF menu is open
+    &.zBoost
+        z-index: 12
 
 .actions
     // Mobile first: on a phone each button the whole width, one on top of the other; a row on
@@ -41,6 +46,16 @@
     @include mixins.for-tablet-portrait-up
         align-self: flex-end
 
-.zBoost
-    // TODO [KAN-153]  !important to oweride the styles from the general-table class
-    z-index: 12 !important
+// An offer made into an invoice links to it, and the invoice to its offer (issue 59): under the
+// buttons, where the emailed date is
+.linked
+    align-self: center
+    color: variables.$green-sea
+    font-weight: 600
+
+    &:hover,
+    &:focus-visible
+        text-decoration: underline
+
+    @include mixins.for-tablet-portrait-up
+        align-self: flex-end

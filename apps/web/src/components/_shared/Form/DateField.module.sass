@@ -1,5 +1,9 @@
 @use "src/assets/stylesheets/variables" as variables
 
+// The calendar opens under the field, over what follows it
+.dateField
+    position: relative
+
 // react-day-picker 9+ class names: https://daypicker.dev/docs/styling
 .picker :global(.rdp-root)
     position: absolute
@@ -9,21 +13,27 @@
     padding: variables.$grid-gutter
     box-shadow: inset 0 0 0 1px variables.$emerald
     margin-top: 0
+    // The app's colours instead of the library's blue: today, the arrows and the focus ring
+    --rdp-accent-color: #{variables.$green-sea}
+    --rdp-accent-background-color: #{variables.$clouds}
+    --rdp-today-color: #{variables.$green-sea}
 
-    .rdp-months
+    // Nested library classes are global too: a CSS module would rename them
+    :global(.rdp-months)
         display: block
 
-    .rdp-month_grid
+    :global(.rdp-month_grid)
         width: 100%
         max-width: 100%
 
-    .rdp-selected .rdp-day_button
+    :global(.rdp-selected .rdp-day_button)
         &,
         &:focus-visible,
         &:hover
             background: variables.$turquoise
             border-color: variables.$turquoise
+            color: variables.$white
             font-weight: bold
 
-    .rdp-day_button:hover:not([disabled])
+    :global(.rdp-day_button:hover:not([disabled]))
         background: variables.$clouds

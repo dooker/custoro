@@ -37,9 +37,11 @@ describe('Home', () => {
             'Latest Worksheets',
             'Latest Invoices',
         ]);
+        // The small lists; the numbers on top are their own request (Stats.test.tsx)
         const limits = vi
             .mocked(Axios.get)
-            .mock.calls.map(([, config]) => (config?.params as { limit?: number })?.limit);
+            .mock.calls.filter(([url]) => !url.endsWith('/stats'))
+            .map(([, config]) => (config?.params as { limit?: number })?.limit);
         expect(limits.every((limit) => limit === widgetSize)).toBe(true);
     });
 });

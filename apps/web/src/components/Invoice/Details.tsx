@@ -17,15 +17,17 @@ interface DetailsIF {
     onChange: (params: EntityOnChangeIF) => void;
     // The invoice's customer as it is now (an open invoice's), for the picker
     customer?: CustomerIF | null;
-    // Who a paid invoice is billed to: its copy of the customer (utils/billedCustomer.ts)
+    // Who a paid invoice or an invoiced offer is billed to: its copy (utils/billedCustomer.ts)
     receiverName?: string | null;
     noVat: boolean;
+    // Shown but not changed: an offer while it is being made into an invoice
+    readOnly?: boolean;
 }
 
 const paymentTypes = ['transfer', 'cash'];
 const invoiceTypes = ['invoice', 'offer'];
 
-const Details = ({ draft, onChange, customer, receiverName, noVat }: DetailsIF) => {
+const Details = ({ draft, onChange, customer, receiverName, noVat, readOnly }: DetailsIF) => {
     const { t } = useSafeTranslation();
     const { user } = useAuth();
     const { offer } = user || {};
@@ -39,7 +41,8 @@ const Details = ({ draft, onChange, customer, receiverName, noVat }: DetailsIF) 
         invoiceType,
     } = draft || {};
     const invoiceDate = rawInvoiceDate || new Date();
-    const isLocked = locked === 1;
+    // A paid invoice, and an offer made into an invoice (issue 59), are only read
+    const isLocked = locked === 1 || !!draft?.invoicedAs || !!readOnly;
     const selectedCustomer =
         customer && Number(customer.id) === Number(customerId)
             ? toPickerOption('customers', customer)
@@ -136,8 +139,9 @@ const Details = ({ draft, onChange, customer, receiverName, noVat }: DetailsIF) 
                 {offer ? (
                     <div>
                         <label>{t('invoices.form.type')}</label>
-                        {isLocked ? (
-                            `: ${invoiceType}`
+                        {/* An offer made into an invoice stays an offer, the invoice an invoice */}
+                        {isLocked || draft?.fromOffer ? (
+                            `: ${t(`invoices.form.${invoiceType}`)}`
                         ) : (
                             <Toggle
                                 toggle={invoiceToggle}

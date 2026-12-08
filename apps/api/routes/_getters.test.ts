@@ -265,7 +265,9 @@ describe("getInvoices", () => {
             { customerId: 7 },
             { keyword: "ann" },
             { keyword: "ann 2024" },
-            { customerId: 7, keyword: "ann 2024" }
+            { customerId: 7, keyword: "ann 2024" },
+            { invoiceType: "offer" as const },
+            { invoiceType: "invoice" as const, keyword: "ann" }
         ]) {
             const { sql, totalSql, params } = getInvoices({ tenantId: 3, ...filter });
 
@@ -292,6 +294,16 @@ describe("getInvoices", () => {
         }
 
         expect(params).toEqual([3, 7, "%ann%", "%ann%", "%ann%", "%2%", "%2%", "%2%"]);
+    });
+
+    // Issue 59: the list shows invoices, offers or both
+    it("lists only offers or only invoices when asked, the type as a parameter", () => {
+        const { sql, totalSql, params } = getInvoices({ tenantId: 3, invoiceType: "offer" });
+
+        expect(sql).toContain("AND invoices.invoice_type = ?");
+        expect(totalSql).toContain("AND invoices.invoice_type = ?");
+        expect(params).toEqual([3, "offer"]);
+        expect(getInvoices({ tenantId: 3 }).sql).not.toContain("invoice_type = ?");
     });
 
     it("counts only the customer's invoices when asked for one customer", () => {

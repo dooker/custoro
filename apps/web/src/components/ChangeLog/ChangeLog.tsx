@@ -37,7 +37,7 @@ const ChangeLog = () => {
             <Header title={t('changelog')} />
 
             <section className={`component ${styles.changelog}`}>
-                <div className="p-3">
+                <div className={styles.content}>
                     {changelog.intro && (
                         <div className={styles.intro}>
                             <ReactMarkdown>{changelog.intro}</ReactMarkdown>

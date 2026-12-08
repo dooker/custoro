@@ -47,6 +47,8 @@
         -webkit-appearance: none
         margin: 0
 
+    // Keeps the browser's autofill colours off the fields: they would take over at once, so their
+    // change is delayed for a week. !important: the browser's own autofill styles are important too
     input:-webkit-autofill,
     input:-webkit-autofill:focus
         transition: background-color 0s 600000s, color 0s 600000s !important

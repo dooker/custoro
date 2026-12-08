@@ -18,7 +18,8 @@ export const config = {
         "email",
         "user",
         "users",
-        "export"
+        "export",
+        "stats"
     ],
     itemsPerPage: 20,
     maxItemsPerPage: 50,

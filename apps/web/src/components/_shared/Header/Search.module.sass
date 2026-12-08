@@ -27,19 +27,30 @@ $field-height: string.unquote(variables.$button-desktop-height + 'px')
         grid-row: 2
         grid-column: 1
 
+    // On a phone the search button is an icon on the title's row like the others (issue 52), and
+    // the open field its own row along the header's bottom, which makes room for it
+    // (Header.module.sass); the X inside the field's right end
     @include mixins.for-phone-only
-        > button
-            width: 100%
+        position: static
+        display: block
 
-        // Over the field (which is positioned, so it would be drawn on top)
+        > button
+            width: 44px
+            min-height: 44px
+
+        > .search
+            position: absolute
+            left: variables.$grid-gutter
+            right: variables.$grid-gutter
+            bottom: variables.$grid-gutter
+            width: auto
+
         > svg[viewBox]
-            position: relative
+            position: absolute
             z-index: 1
-            top: 0
-            right: 0
-            justify-self: end
-            align-self: center
-            margin-right: 15px
+            top: auto
+            right: variables.$grid-gutter * 2
+            bottom: variables.$grid-gutter + 15px
 
     @include mixins.for-tablet-portrait-up
         display: flex

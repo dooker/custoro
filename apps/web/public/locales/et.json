@@ -110,7 +110,14 @@
         "win": "Võit",
         "view": "Vaata",
         "regenerate": "Regenereeri",
-        "sent": "Saadetud"
+        "sent": "Saadetud",
+        "makeInvoice": "Tee arve",
+        "invoicedAs": "Arveks tehtud: #{{number}}",
+        "fromOffer": "Pakkumisest #{{number}}",
+        "filter": {
+            "all": "Kõik",
+            "offers": "Pakkumised"
+        }
     },
     "worksheets-per-customer": {
         "plural": "Töölehed",
@@ -126,6 +133,12 @@
             "currentPassword": "Praegune parool (vajalik e-posti või parooli muutmiseks)",
             "theme": "Teema",
             "avatar": "Avatar"
+        },
+        "crop": {
+            "title": "Sea oma foto paika",
+            "help": "Lohista fotot või kasuta nooleklahve; suurenda liuguriga või klahvidega + ja −.",
+            "zoom": "Suurendus",
+            "save": "Kasuta fotot"
         }
     },
     "pdf": {
@@ -209,7 +222,11 @@
         "worksheet": "töölehe",
         "profile": "avatari",
         "settings": "logo",
-        "invoice": "toote"
+        "invoice": "toote",
+        "offerInvoice": {
+            "title": "Teha sellest pakkumisest arve?",
+            "text": "Uus arve saab järgmise numbri, tänase kuupäeva ja need read. Pakkumine jääb samaks."
+        }
     },
     "notification": {
         "saved": "Salvestatud...",
@@ -252,7 +269,11 @@
         "invalidInput": "Mõni väärtus pole kehtiv (liiga pikk või vale tüüpi), midagi ei salvestatud",
         "notFound": "Ei leitud: seda pole olemas või see kuulub teisele ettevõttele",
         "lastInvoiceIdTooLow": "Viimane arve ID ei tohi olla väiksem kui juba kasutusel olev arve number, midagi ei salvestatud. Kui vahepeal lisati arveid, laadi leht uuesti",
-        "export.rangeTooLong": "Periood saab olla kõige rohkem aasta"
+        "export.rangeTooLong": "Periood saab olla kõige rohkem aasta",
+        "offerInvoiced": "Pakkumisest tehti arve",
+        "offer.invoiced": "Sellest pakkumisest on arve juba tehtud",
+        "offer.notOffer": "Arveks saab teha ainult pakkumise. Salvesta see enne pakkumisena.",
+        "invoice.fromOffer": "Pakkumisest tehtud arve jääb arveks"
     },
     "settings": {
         "singular": "Seaded",
@@ -306,7 +327,12 @@
             "description": "Perioodi kõik arved CSV-failina (semikoolon, komakoht): number, kuupäev, maksetähtaeg, klient, summa, käibemaks ja kokku nagu PDF-il, makstud ja saadetud. Pakkumised jäävad välja.",
             "from": "Alates",
             "to": "Kuni",
-            "download": "Lae alla CSV"
+            "download": "Lae alla CSV",
+            "previousMonth": "Eelmine kuu",
+            "nextMonth": "Järgmine kuu",
+            "customPeriod": "Muu periood",
+            "wholeMonth": "Terve kuu",
+            "backwards": "Periood lõpeb enne algust: vali lõpukuupäev pärast alguskuupäeva."
         }
     },
     "users": {
@@ -330,7 +356,21 @@
     },
     "home": {
         "plural": "Avaleht",
-        "dashboard": "Avaleht"
+        "dashboard": "Avaleht",
+        "stats": {
+            "title": "Numbrid",
+            "billed": "Arveid sel kuul",
+            "lastMonth": "Eelmine kuu {{amount}}",
+            "unpaid": "Tasumata",
+            "overdue": "Tähtaeg möödas",
+            "invoices_one": "{{count}} arve",
+            "invoices_other": "{{count}} arvet",
+            "openWorksheets": "Avatud töölehed",
+            "notBilled": "Veel arveta",
+            "chartTitle": "Arveid kuude kaupa, käibemaksuta",
+            "nothingBilled": "Viimase 12 kuu jooksul arveid pole",
+            "failed": "Numbreid ei õnnestunud laadida. Proovi hetke pärast uuesti."
+        }
     },
     "menu": {
         "plural": "Nimekiri",
@@ -371,5 +411,8 @@
             "adminEmail": "Esimese admini e-post",
             "adminName": "Esimese admini nimi"
         }
+    },
+    "list": {
+        "filter": "Näita"
     }
 }

@@ -87,37 +87,43 @@ test.describe('on a phone', () => {
         ).not.toBe('none');
     });
 
-    test('buttons are the whole width, one on top of the other', async ({ page, request }) => {
+    // Issue 52: on a phone the header's buttons are icons on the title's row, not full-width rows
+    test('the header’s buttons are icons on the title’s row', async ({ page, request }) => {
         await login({ page, request });
         await openFirstRecord(page, '/customers/1/');
-        await expect(
-            page.locator('header').first().getByRole('button', { name: 'Delete' })
-        ).toBeVisible();
+
+        const header = page.locator('header').first();
+
+        // Named by their text, which a screen reader still gets (aria-label)
+        await expect(header.getByRole('button', { name: 'Delete' })).toBeVisible();
+        await expect(header.getByRole('button', { name: 'Go Back' })).toBeVisible();
+
+        // Measured once the record is there: its name is in the title
+        const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
 
         // Save is the first, but it stays at the bottom of the screen (its own test below)
-        const buttons = await page
-            .locator('header')
-            .first()
-            .getByRole('button')
-            .evaluateAll((all) =>
-                all
-                    .filter((button) => button.textContent?.trim() !== 'Save')
-                    .map((button) => button.getBoundingClientRect().toJSON())
-            );
+        const buttons = await header.getByRole('button').evaluateAll((all) =>
+            all
+                .filter((button) => button.getAttribute('aria-label') !== 'Save')
+                .filter((button) => button.textContent?.trim() !== 'Save')
+                .map((button) => button.getBoundingClientRect().toJSON())
+        );
 
         expect(buttons.length).toBeGreaterThan(1);
 
-        for (const [index, button] of buttons.entries()) {
-            expect(button.width).toBeGreaterThan(phone.width - 30);
-
-            if (index > 0) {
-                expect(button.top).toBeGreaterThanOrEqual(buttons[index - 1].bottom);
-            }
+        for (const button of buttons) {
+            // 44 px squares, a thumb's size, beside the title on its row, inside the screen
+            expect(button.width).toBe(44);
+            expect(button.height).toBe(44);
+            expect(button.left).toBeGreaterThan(title.x + title.width - 1);
+            expect(Math.abs(button.top + 22 - (title.y + title.height / 2))).toBeLessThan(2);
+            expect(button.right).toBeLessThanOrEqual(phone.width);
         }
     });
 
-    // Copilot review of PR 50: in its dropdown's wrapper, Add to invoice kept a button's own width
-    test('Add to invoice, a button with choices under it, is the whole width too', async ({
+    // Copilot review of PR 50 asked for the dropdown's button to be as the others are: an icon now,
+    // its choices under it inside the screen
+    test('Add to invoice, a button with choices under it, opens them inside the screen', async ({
         page,
         request,
     }) => {
@@ -126,13 +132,18 @@ test.describe('on a phone', () => {
         await page.goto('/worksheets/1/1/1/');
         await page.locator('tbody').getByRole('checkbox').first().check();
 
-        const box = await page
+        const button = page
             .locator('header')
             .first()
-            .getByRole('button', { name: 'Add to invoice' })
-            .boundingBox();
+            .getByRole('button', { name: 'Add to invoice' });
+        const box = (await button.boundingBox())!;
+        const choices = (await page.locator('header').first().locator('ul').boundingBox())!;
 
-        expect(box!.width).toBeGreaterThan(phone.width - 30);
+        expect(box.width).toBe(44);
+        expect(choices.y).toBeGreaterThanOrEqual(box.y + box.height - 1);
+        expect(choices.x).toBeGreaterThanOrEqual(0);
+        expect(choices.x + choices.width).toBeLessThanOrEqual(phone.width);
+        expect(choices.width).toBeGreaterThan(200);
     });
 
     test('Home’s small lists are as high as their rows, not the screen', async ({
@@ -189,10 +200,13 @@ test.describe('on a phone', () => {
         const button = (await page.getByTestId('search-button').boundingBox())!;
         const field = (await page.getByTestId('search-input').boundingBox())!;
 
-        // Under the full-width button, the whole width, 50 px high
+        // The button an icon on the title's row (issue 52); the field under that row, the screen's
+        // width less the header's margins, 50 px high
+        expect(button.width).toBe(44);
         expect(field.y).toBeGreaterThanOrEqual(button.y + button.height);
-        expect(field.width).toBe(button.width);
+        expect(field.width).toBe(phone.width - 24);
         expect(field.height).toBe(50);
+        await expect(page.getByRole('button', { name: 'Search' })).toBeVisible();
 
         // One X to clear it, the app's own: the field hides the one Chrome and Safari draw (issue
         // 64). The pseudo-element's computed style cannot be read, so its rule is looked up

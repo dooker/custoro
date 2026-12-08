@@ -35,6 +35,14 @@ export const menuItems = [
     { selector: RESOURCE.SETTINGS, link: `${PATHS.SETTINGS}`, Icon: Settings, level: 'admin' },
 ];
 
+// The same list on another page: /products/3/ and /products/5/, not /products/5/ and /products/;
+// a customer's worksheets too: /worksheets/1/7/2/ and /worksheets/1/7/3/, not those of customer 8
+const sameList = (from: string, to: string) => {
+    const list = (path: string) => /^(\/[^/]+\/(?:\d+\/\d+\/)?)\d+\/$/.exec(path)?.[1];
+
+    return !!list(from) && list(from) === list(to);
+};
+
 const Navigation = () => {
     const { t } = useSafeTranslation();
     const { logout, user } = useAuth();
@@ -49,8 +57,11 @@ const Navigation = () => {
     const [seen, setSeen] = useState({ pathname, key });
     // Another page, or Back and Forward even to the same page with another query (a list filtered
     // and not); but not the list under the menu writing the rows that fit into its address, which
-    // replaces the entry (useFitRows)
-    const moved = seen.pathname !== pathname || (seen.key !== key && navigationType === 'POP');
+    // replaces the entry (useFitRows), and moves it to the page that keeps its first row when a
+    // turned phone fits fewer rows (/products/3/ to /products/5/)
+    const fitted = navigationType === 'REPLACE' && sameList(seen.pathname, pathname);
+    const moved =
+        (seen.pathname !== pathname && !fitted) || (seen.key !== key && navigationType === 'POP');
 
     // Closed by any page change (Back too, not only a link in it), and by a wide screen: turned to
     // a sidebar and back, a tablet does not find the menu open again over another page
@@ -176,7 +187,7 @@ const Navigation = () => {
 
     return (
         <nav
-            className={`bg-midnightBlue h-full row-start-1 row-end-3 ${styles.sidebar} ${drawerOpen ? styles.open : ''}`}
+            className={`${styles.sidebar} ${drawerOpen ? styles.open : ''}`}
             aria-label={t('menu.navigation')}
             ref={navRef}
         >

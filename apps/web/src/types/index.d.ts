@@ -81,6 +81,8 @@ interface InvoiceItemsIF {
     draft: InvoiceIF | null;
     onAdd: (EntityOnChangeIF) => void;
     onChange: (EntityOnChangeIF) => void;
+    // Shown but not changed: an offer while it is being made into an invoice
+    readOnly?: boolean;
 }
 
 interface SettingsIF {
@@ -134,6 +136,11 @@ interface InvoiceIF {
     // A paid invoice's customer as billed (the copy taken when it was marked as paid)
     customerName?: string | null;
     customerVatNumber?: string | null;
+    // An offer made into an invoice: that invoice; an invoice made from an offer: the offer
+    invoicedAs?: number | null;
+    invoicedAsNumber?: string | null;
+    fromOffer?: number | null;
+    fromOfferNumber?: string | null;
 }
 
 type InvoiceWithCustomerIF = InvoiceIF & {

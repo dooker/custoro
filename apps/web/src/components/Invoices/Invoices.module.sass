@@ -9,3 +9,22 @@ td.locked
         width: variables.$list-line
         height: variables.$list-line
         fill: variables.$emerald
+
+// An offer in a list of invoices (issue 59)
+.offerTag
+    display: inline-block
+    margin-right: variables.$grid
+    padding: 0 6px
+    border: 1px solid variables.$wet-asphalt
+    border-radius: 4px
+    color: variables.$wet-asphalt
+    font-size: 12px
+    line-height: 18px
+    vertical-align: 1px
+
+    // In the name column: not the cell's own text span, which GeneralTable.sass lays over the cell
+    :global(.general-table) :global(.name) &
+        position: static
+        width: auto
+        padding: 0 6px
+        overflow: visible

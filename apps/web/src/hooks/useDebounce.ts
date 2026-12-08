@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 interface DebounceOptionsIF {
     // Drop a call still waiting when the component is gone. A search box wants this (it must not
@@ -33,17 +33,38 @@ export const useDebounce = <T extends Array<unknown>>(
         [cancelOnUnmount]
     );
 
-    return useCallback(
-        (...args: T) => {
+    // The arguments of the call still waiting, for flush()
+    const pendingRef = useRef<T | undefined>(undefined);
+
+    return useMemo(() => {
+        const debounced = (...args: T) => {
             if (timerRef.current !== undefined) {
                 clearTimeout(timerRef.current);
             }
 
+            pendingRef.current = args;
             timerRef.current = setTimeout(() => {
                 timerRef.current = undefined;
+                pendingRef.current = undefined;
                 latestRef.current(...args);
             }, delay);
-        },
-        [delay]
-    );
+        };
+
+        // Makes the waiting call now, if there is one: a step that needs what was just typed (an
+        // offer made into an invoice copies its lines) must not run before it is saved
+        const flush = () => {
+            const args = pendingRef.current;
+
+            if (timerRef.current === undefined || args === undefined) {
+                return;
+            }
+
+            clearTimeout(timerRef.current);
+            timerRef.current = undefined;
+            pendingRef.current = undefined;
+            latestRef.current(...args);
+        };
+
+        return Object.assign(debounced, { flush });
+    }, [delay]);
 };

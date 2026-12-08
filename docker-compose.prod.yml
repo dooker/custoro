@@ -74,6 +74,8 @@ services:
             MAIL_SETTINGS_KEY: ${MAIL_SETTINGS_KEY:-}
             SENTRY_DSN: ${SENTRY_DSN:-}
             SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-}
+            # The browser's DSN, handed to the web app at start (GET /api/): prebuilt images too
+            WEB_SENTRY_DSN: ${WEB_SENTRY_DSN:-}
             # Required: how many proxies sit between the internet and the API, counting nginx. It
             # decides which client address the login and reset limits see (see .env.production.example)
             TRUST_PROXY: ${TRUST_PROXY:?set TRUST_PROXY in .env (1 = people reach nginx directly, 2 = a TLS proxy is in front)}

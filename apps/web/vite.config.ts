@@ -2,7 +2,6 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import svgr from 'vite-plugin-svgr';
-import tailwindcss from '@tailwindcss/vite';
 import { readFileSync } from 'fs';
 import { execSync } from 'child_process';
 import { resolveBuild, resolveBuiltAt } from './src/utils/buildInfo.ts';
@@ -29,7 +28,7 @@ export default defineConfig({
         __APP_BUILD__: JSON.stringify(resolveBuild(process.env.APP_BUILD, gitBuild)),
         __APP_BUILT_AT__: JSON.stringify(resolveBuiltAt(process.env.APP_BUILT_AT)),
     },
-    plugins: [react(), svgr(), tailwindcss()],
+    plugins: [react(), svgr()],
     server: {
         port: 3000,
         proxy: {

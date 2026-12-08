@@ -125,13 +125,11 @@ test('a customer is billed for their worksheet, paid, and exported', async ({ pa
     await expect(line.getByRole('spinbutton')).toHaveCount(0);
 
     // 7. The accountant's export has it, with the same amounts, as paid
-    const today = new Date();
-    const day = (offset: number) =>
-        new Date(today.getTime() + offset * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-
+    // The export opens on last month; one step forward is the running month, today's invoice's
     await page.goto('/settings/export/');
-    await page.locator('input[name="from"]').fill(day(-1));
-    await page.locator('input[name="to"]').fill(day(1));
+    await expect(page.getByTestId('export-next-month')).toBeEnabled();
+    await page.getByTestId('export-next-month').click();
+    await expect(page.getByTestId('export-next-month')).toBeDisabled();
 
     const download = page.waitForEvent('download');
 

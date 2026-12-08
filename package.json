@@ -1,6 +1,6 @@
 {
     "name": "custoro",
-    "version": "5.4.5",
+    "version": "5.5.0",
     "private": true,
     "description": "Self-hostable invoicing and worksheet app (API + web)",
     "author": "Ingmar Ross <dooker@dooker.eu>",

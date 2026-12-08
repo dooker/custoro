@@ -31,6 +31,8 @@ export interface FieldIF {
     toggle?: ToggleIF;
     select?: SelectIF;
     invalidators?: string[][];
+    // An image placed in a circle before it is uploaded (the avatar)
+    crop?: boolean;
 }
 
 export interface InputFieldsIF {

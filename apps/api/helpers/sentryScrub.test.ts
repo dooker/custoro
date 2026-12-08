@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scrubSentryEvent, tracesSampleRate } from "./sentryScrub";
+import { scrubSentryEvent, tracesSampleRate, webSentryDsn } from "./sentryScrub";
 
 const hash = "902826ad2a84a293a1fe8b480cb0b8db";
 
@@ -117,5 +117,26 @@ describe("tracesSampleRate", () => {
         for (const value of ["", " ", "abc", "-0.1", "1.5", "NaN"]) {
             expect(tracesSampleRate("production", value), value).toBe(0.1);
         }
+    });
+});
+
+describe("webSentryDsn", () => {
+    it("hands out an https DSN with a key and a project", () => {
+        const dsn = "https://abc123@o4507.ingest.de.sentry.io/4508";
+
+        expect(webSentryDsn(dsn)).toBe(dsn);
+        expect(webSentryDsn(`  ${dsn}\n`)).toBe(dsn);
+    });
+
+    it("leaves out nothing, typos and anything not https", () => {
+        expect(webSentryDsn(undefined)).toBeUndefined();
+        expect(webSentryDsn("")).toBeUndefined();
+        expect(webSentryDsn("abc123@o4507.ingest.sentry.io/4508")).toBeUndefined();
+        expect(webSentryDsn("http://abc123@o4507.ingest.sentry.io/4508")).toBeUndefined();
+        // Fresh review of PR 80: the browser's CSP sends reports to *.sentry.io only
+        expect(webSentryDsn("https://abc123@sentry.example.test/4508")).toBeUndefined();
+        expect(webSentryDsn("https://abc123@notsentry.io/4508")).toBeUndefined();
+        expect(webSentryDsn("https://o4507.ingest.sentry.io/4508")).toBeUndefined();
+        expect(webSentryDsn("https://abc123@o4507.ingest.sentry.io/")).toBeUndefined();
     });
 });

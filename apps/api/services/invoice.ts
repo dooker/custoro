@@ -1,5 +1,7 @@
 import { query } from "../helper/query";
 import { createInvoiceWithNextNumber } from "../helper/invoiceNumber";
+import { customerCopySql, printsBilledCustomer } from "../helpers/billedCustomer";
+import { offerInvoicedMessage } from "./offerInvoice";
 import { addInvoiceLines, type InvoiceLineIF } from "../helper/invoiceLines";
 import { TransactionRefusal, withTransaction } from "../helper/transaction";
 import { getInvoice } from "./_helpers";
@@ -30,7 +32,7 @@ const refuseLockedInvoice = async (
     invoiceId: unknown
 ) => {
     const [rows] = await connection.query<RowDataPacket[]>(
-        `SELECT locked
+        `SELECT locked, invoiced_as
          FROM invoices
          WHERE tenant_id = ?
            AND id = ?
@@ -44,6 +46,12 @@ const refuseLockedInvoice = async (
 
     if (rows.some((row) => Number(row.locked) === 1)) {
         throw new TransactionRefusal(lockedInvoiceMessage);
+    }
+
+    // An offer made into an invoice stays as it was sent: a line or worksheet added to it later
+    // would be billed nowhere (issue 59, fresh review of PR 80)
+    if (rows.some((row) => row.invoiced_as !== null && row.invoiced_as !== undefined)) {
+        throw new TransactionRefusal(offerInvoicedMessage);
     }
 };
 
@@ -84,10 +92,12 @@ export const getSingle = async (request: Request) => {
         };
     }
 
-    // A paid invoice shows its customer as billed (the copy taken when it was marked as paid); an
-    // open one follows its customer, whose name the web app takes from its list of customers
-    invoice.customerName =
-        Number(invoice.locked) === 1 ? (invoice.customerName ?? undefined) : undefined;
+    // A paid invoice shows its customer as billed (the copy taken when it was marked as paid), and so
+    // does an offer made into an invoice; an open one follows its customer, whose name the web app
+    // takes from its list of customers
+    invoice.customerName = printsBilledCustomer(invoice)
+        ? (invoice.customerName ?? undefined)
+        : undefined;
 
     return {
         success: true,
@@ -95,6 +105,8 @@ export const getSingle = async (request: Request) => {
     };
 };
 
+// The customer's invoices a worksheet can still be added to: not paid, and no offer that was made
+// into an invoice (it cannot change any more, see refuseLockedInvoice)
 export const getMultiplePerCustomer = async (request: Request) => {
     const {
         params: { customer },
@@ -108,6 +120,7 @@ export const getMultiplePerCustomer = async (request: Request) => {
               WHERE invoices.tenant_id = ?
                 AND invoices.customer_id = ?
                 AND locked = '0'
+                AND invoiced_as IS NULL
               ORDER BY number + 0 DESC;`,
         params: [tenantOf(request), String(customer)],
         logger: "Get invoices for customer"
@@ -410,6 +423,24 @@ export const putSingleData = async (request: Request) => {
         "put.invoice",
         async (connection) => {
             await refuseLockedInvoice(connection, tenantId, id);
+
+            // An invoice made from an offer stays an invoice: switched to an offer it would leave the
+            // offer pointing to an offer, drop out of the export, and could be made into an
+            // invoice again (fresh review of PR 80). The offer itself is refused above.
+            if (invoiceType === "offer") {
+                const [offers] = await connection.query<RowDataPacket[]>(
+                    `SELECT id
+                     FROM invoices
+                     WHERE tenant_id = ?
+                       AND invoiced_as = ?;`,
+                    [tenantId, id]
+                );
+
+                if (offers.length) {
+                    throw new TransactionRefusal("invoice.fromOffer");
+                }
+            }
+
             await connection.query(
                 `UPDATE invoices
                  SET invoice_date   = ?,
@@ -605,18 +636,6 @@ export const deleteSingleItem = async (request: Request) => {
     };
 };
 
-// The copy of the customer a paid invoice keeps: the columns of invoices and where they come from
-const customerCopy = [
-    ["customer_name", "name"],
-    ["customer_reg_number", "reg_number"],
-    ["customer_vat_number", "vat_number"],
-    ["customer_address", "address"],
-    ["customer_phone", "phone"],
-    ["customer_email", "email"],
-    ["customer_department", "department"],
-    ["customer_payment_period", "payment_period"]
-] as const;
-
 // Locks the invoice and its worksheets, and copies its customer's details into it, so a later
 // change to the customer does not change what this invoice says. Marking a paid invoice as paid
 // again changes nothing: it keeps the copy it was billed with.
@@ -661,7 +680,7 @@ export const markAsPaid = async (request: Request) => {
                      LEFT JOIN customers ON customers.tenant_id = invoices.tenant_id
                          AND customers.id = invoices.customer_id
                  SET invoices.locked = 1,
-                     ${customerCopy.map(([column, source]) => `invoices.${column} = customers.${source}`).join(",\n                     ")}
+                     ${customerCopySql}
                  WHERE invoices.tenant_id = ?
                    AND invoices.id = ?;`,
                 [tenantId, String(id)]

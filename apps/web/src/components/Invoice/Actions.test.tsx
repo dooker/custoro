@@ -25,7 +25,11 @@ const open = (client: QueryClient) =>
     render(
         <QueryClientProvider client={client}>
             <MemoryRouter>
-                <Actions markAsPaid={vi.fn()} draft={client.getQueryData<InvoiceIF>(key) ?? null} />
+                <Actions
+                    markAsPaid={vi.fn()}
+                    makeInvoice={vi.fn()}
+                    draft={client.getQueryData<InvoiceIF>(key) ?? null}
+                />
             </MemoryRouter>
         </QueryClientProvider>
     );
@@ -91,5 +95,49 @@ describe('when the invoice was emailed', () => {
             );
             expect(button.parentElement?.contains(sent)).toBe(false);
         }
+    });
+});
+
+// Issue 59: an offer becomes an invoice from a button; afterwards each links to the other
+describe('an offer', () => {
+    const show = (draft: Partial<InvoiceIF>, makeInvoice = vi.fn()) => {
+        render(
+            <QueryClientProvider client={new QueryClient()}>
+                <MemoryRouter>
+                    <Actions
+                        markAsPaid={vi.fn()}
+                        makeInvoice={makeInvoice}
+                        draft={{ ...invoice, ...draft } as InvoiceIF}
+                    />
+                </MemoryRouter>
+            </QueryClientProvider>
+        );
+
+        return makeInvoice;
+    };
+
+    it('has a Make invoice button while it is not an invoice yet', () => {
+        const makeInvoice = show({ invoiceType: 'offer', invoicedAs: null });
+
+        fireEvent.click(screen.getByTestId('offer-make-invoice'));
+
+        expect(makeInvoice).toHaveBeenCalledTimes(1);
+        expect(screen.queryByTestId('offer-invoiced-as')).toBeNull();
+    });
+
+    it('links to the invoice it was made into, and has no button then', () => {
+        show({ invoiceType: 'offer', invoicedAs: 41, invoicedAsNumber: '26042' });
+
+        expect(screen.queryByTestId('offer-make-invoice')).toBeNull();
+        expect(screen.getByTestId('offer-invoiced-as')).toHaveTextContent('Invoiced as #26042');
+        expect(screen.getByTestId('offer-invoiced-as')).toHaveAttribute('href', '/invoice/1/41/');
+    });
+
+    it('an invoice made from an offer links back to it, and an invoice has no button', () => {
+        show({ invoiceType: 'invoice', fromOffer: 7, fromOfferNumber: '26001' });
+
+        expect(screen.queryByTestId('offer-make-invoice')).toBeNull();
+        expect(screen.getByTestId('invoice-from-offer')).toHaveTextContent('From offer #26001');
+        expect(screen.getByTestId('invoice-from-offer')).toHaveAttribute('href', '/invoice/1/7/');
     });
 });

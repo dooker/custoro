@@ -5,6 +5,70 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 ## Unreleased
 
+## 5.5.0 - 2026-12-08
+
+### Added
+
+- **An accepted offer becomes an invoice with one button** (issue 59): "Make invoice" on an offer
+  creates a new invoice with the next invoice number, today's date, today's VAT rate and the
+  offer's customer, payment type and lines, after asking first (and after saving what was just
+  typed). The offer stays as it was sent and says "Invoiced as #N" with a link; the invoice says
+  "From offer #N". An offer can be made into one invoice; after that the offer cannot be changed
+  (it stays an offer, keeps its lines, details and customer as sent, and is no longer offered to
+  worksheets), and the invoice made from it stays an invoice. A paid offer keeps its worksheets; the
+  invoice gets its lines. The invoice list can show all, only invoices or only offers (kept in the
+  address with the search), and an offer carries an "Offer" tag in every list. **Existing
+  databases must run the new migration** (`invoices.invoiced_as`, a unique key and a foreign key;
+  nothing to fix by hand).
+- **The dashboard opens with the numbers that matter** (issue 53): billed this month next to last
+  month (without VAT), what is not paid and what is overdue (with VAT, and how many invoices), the
+  worksheets not on an invoice yet, and a bar chart of the last 12 months billed. Offers never
+  count. The amounts are rounded as on the PDFs and match the accountant's export; an open invoice
+  is overdue when its PDF says so (the customer's payment period, none: due on the invoice date).
+  The latest products, customers, worksheets and invoices follow below them. New endpoint
+  `GET /stats`.
+- **Place your avatar before it is uploaded** (issue 63): after picking a photo on the profile,
+  a dialog shows it under the circle it will appear in; drag it (or use the arrow keys) and zoom
+  with the slider (or + and −), then "Use photo". Only that 256 px square is uploaded, about 20 KB
+  instead of the whole photo (up to 5 MB). To move an avatar later, pick the photo again.
+- **Error reports from the browser on every install** (issue 74): the web app asks the API for
+  its Sentry DSN when it starts, so the prebuilt server bundle (Zone.ee) and the release images
+  report browser errors too; until now only a web image built with `WEB_SENTRY_DSN` did. **To
+  turn error reports on, set `SENTRY_DSN` (a Node.js project in Sentry) and `WEB_SENTRY_DSN` (a
+  browser project) in `.env.production` and restart the API.** Empty, nothing is sent. The web
+  app takes a sentry.io DSN only (its security policy sends reports nowhere else).
+
+### Changed
+
+- **On a phone the header's buttons are icons beside the title** (issue 52): Search, Add, Go
+  Back, Delete, List, Worksheets, Add to invoice and switching a company on or off are 44 px icon
+  buttons on the title's row instead of full-width rows stacked under it, so a list shows two more
+  rows. An open search field is its own row under them. Save stays big at the bottom of the
+  screen. From tablet portrait the buttons keep their text. The search button now has a name for
+  screen readers.
+- **Tailwind CSS is gone; the styles are Sass only** (issue 78). Tailwind added its reset and
+  about ten utility classes, and turned ordinary words in the code ("table", "border") into
+  classes too. Its reset is now a plain stylesheet and the utilities moved into the components'
+  own styles: every page looks exactly as before (computed styles of all 10,496 elements on 38
+  page views compared), the main stylesheet is 2 KB smaller, and 12 of the 14 `!important` are
+  gone (two stay on purpose: hidden elements and the browser's autofill colours).
+- **The accountant's export picks a month** (Settings, Export for the accountant; issues 60 and
+  61): it opens on last month, and the arrows step to the month before or after, up to the running
+  month, with its first and last day shown under its name. "Custom period" still picks any From
+  and To, now in Custoro's own calendar instead of the browser's (Escape closes it), and says so
+  when To is before From. The export tab no longer shows a Save button that had nothing to save.
+- The calendar of the invoice date shows the chosen day filled in turquoise again, and its month
+  and day names in Estonian when the app is in Estonian.
+
+### Fixed
+
+- On an iPhone and in Safari, every second pick in the settings' section list (below 900 px) was
+  lost: the list closed before the tap reached the section. Found in a review of 5.4.0 (issue 51).
+- The phone menu no longer closes by itself when the list under it (a customer's worksheets too)
+  moves to another page because the turned screen fits fewer rows.
+- A tap outside the open date calendar or PDF menu no longer goes unnoticed when the page redraws
+  during the tap (a PDF finishing loading).
+
 ## 5.4.5 - 2026-12-05
 
 ### Changed

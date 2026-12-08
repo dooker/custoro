@@ -15,6 +15,7 @@ import user from "../routes/user";
 import users from "../routes/users";
 import exportRoute from "../routes/export";
 import tenants from "../routes/tenants";
+import stats from "../routes/stats";
 
 export default (app: Express): void => {
     app.use("/customer", customer);
@@ -33,4 +34,5 @@ export default (app: Express): void => {
     app.use("/users", users);
     app.use("/export", exportRoute);
     app.use("/tenants", tenants);
+    app.use("/stats", stats);
 };

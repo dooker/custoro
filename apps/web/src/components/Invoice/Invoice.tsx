@@ -32,7 +32,8 @@ const Invoice = () => {
 
     const title = isNew
         ? `${t('new')} ${t('invoices.singular')}`
-        : `${t('invoices.singular')}${invoice ? ` #${invoice.number}` : ''}`;
+        : // An offer says so: it shares the invoices' numbers (issue 59)
+          `${t(invoice?.invoiceType === 'offer' ? 'invoices.form.offer' : 'invoices.singular')}${invoice ? ` #${invoice.number}` : ''}`;
     const saveButton = {
         label: 'button.save',
         onClick: () => formRef.current?.submitSave(),
@@ -43,8 +44,8 @@ const Invoice = () => {
         onClick: () => navigate(listHref),
         classname: 'secondary',
     };
-    // A paid invoice cannot be changed: no Save
-    const buttons = [...(locked === 1 ? [] : [saveButton]), goBackButton];
+    // A paid invoice, and an offer made into an invoice, cannot be changed: no Save
+    const buttons = [...(locked === 1 || invoice?.invoicedAs ? [] : [saveButton]), goBackButton];
 
     if (isLoading) return <Loader />;
     if (!isNew && !invoice) return <PageNotFound />;

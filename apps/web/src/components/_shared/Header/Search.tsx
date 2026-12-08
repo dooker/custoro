@@ -85,6 +85,7 @@ export const Search = ({ value, onChange }: HeaderSearchIF) => {
 
             <Button
                 additionalClassName="large primary"
+                ariaLabel={t('button.search')}
                 onClick={toggle}
                 Element={SearchIcon}
                 dataTestId="search-button"

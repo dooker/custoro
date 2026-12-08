@@ -69,12 +69,20 @@ describe('withListParams', () => {
 
     it('leaves an address without a search alone', () => {
         expect(withListParams('/customers/2/', '')).toBe('/customers/2/');
+        // Issue 59: a filter is kept too, with the word or alone
+        expect(withListParams('/invoices/2/', 'orb', 'offer')).toBe(
+            '/invoices/2/?q=orb&type=offer'
+        );
+        expect(withListParams('/invoices/2/', '', 'offer')).toBe('/invoices/2/?type=offer');
     });
 });
 
 describe('searchTarget', () => {
     it('sends a new word to page 1, wherever the search began', () => {
         expect(searchTarget('orb', '', '/customers/1/')).toBe('/customers/1/?q=orb');
+        expect(searchTarget('orb', '', '/invoices/1/', 'offer')).toBe(
+            '/invoices/1/?q=orb&type=offer'
+        );
     });
 
     it('goes to page 1 without a word when the search is cleared', () => {

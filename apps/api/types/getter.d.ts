@@ -5,4 +5,6 @@ export interface GetterIF {
     order?: string | null;
     direction?: string | null;
     customerId?: number | null;
+    // The invoice list: only invoices or only offers (issue 59); both when not given
+    invoiceType?: "offer" | "invoice" | null;
 }

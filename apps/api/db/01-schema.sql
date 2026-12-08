@@ -123,15 +123,20 @@ CREATE TABLE `invoices` (
   `customer_email` varchar(254) DEFAULT NULL,
   `customer_department` varchar(250) DEFAULT NULL,
   `customer_payment_period` int DEFAULT NULL,
+  -- An offer made into an invoice: that invoice (issue 59); NULL for invoices and other offers
+  `invoiced_as` int DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_invoices_tenant_id` (`tenant_id`, `id`),
+  -- One invoice per offer
+  UNIQUE KEY `uq_invoices_invoiced_as` (`tenant_id`, `invoiced_as`),
   -- Every company numbers its own invoices; the public link (hash) is unique over all of them
   UNIQUE KEY `uq_invoices_number` (`tenant_id`, `number`),
   UNIQUE KEY `hash_UNIQUE` (`hash`),
   KEY `idx_invoices_customer` (`tenant_id`, `customer_id`),
   KEY `idx_invoices_number_sort` (`tenant_id`, `number_sort`),
   CONSTRAINT `fk_invoices_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE RESTRICT,
-  CONSTRAINT `fk_invoices_customer` FOREIGN KEY (`tenant_id`, `customer_id`) REFERENCES `customers` (`tenant_id`, `id`) ON DELETE RESTRICT
+  CONSTRAINT `fk_invoices_customer` FOREIGN KEY (`tenant_id`, `customer_id`) REFERENCES `customers` (`tenant_id`, `id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_invoices_invoiced_as` FOREIGN KEY (`tenant_id`, `invoiced_as`) REFERENCES `invoices` (`tenant_id`, `id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `worksheets` (

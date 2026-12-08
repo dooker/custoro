@@ -110,7 +110,14 @@
         "win": "Win",
         "view": "View",
         "regenerate": "Regenerate",
-        "sent": "Emailed"
+        "sent": "Emailed",
+        "makeInvoice": "Make invoice",
+        "invoicedAs": "Invoiced as #{{number}}",
+        "fromOffer": "From offer #{{number}}",
+        "filter": {
+            "all": "All",
+            "offers": "Offers"
+        }
     },
     "profile": {
         "singular": "Profile",
@@ -122,6 +129,12 @@
             "currentPassword": "Current password (needed to change email or password)",
             "theme": "Theme",
             "avatar": "Avatar"
+        },
+        "crop": {
+            "title": "Position your photo",
+            "help": "Drag the photo, or use the arrow keys; zoom with the slider, or + and −.",
+            "zoom": "Zoom",
+            "save": "Use photo"
         }
     },
     "worksheets-per-customer": {
@@ -208,7 +221,11 @@
         "worksheet": "worksheet",
         "profile": "avatar",
         "settings": "logo",
-        "invoice": "product"
+        "invoice": "product",
+        "offerInvoice": {
+            "title": "Make an invoice from this offer?",
+            "text": "A new invoice gets the next number, today's date and these lines. The offer stays as it is."
+        }
     },
     "notification": {
         "saved": "Saved...",
@@ -251,7 +268,11 @@
         "invalidInput": "Some values are not valid (too long, or not the right kind of value), nothing was saved",
         "notFound": "Not found: it does not exist, or it belongs to another company",
         "lastInvoiceIdTooLow": "The last invoice ID cannot be lower than an invoice number that is already in use, nothing was saved. Reload the page if invoices were added meanwhile",
-        "export.rangeTooLong": "The period can be at most a year"
+        "export.rangeTooLong": "The period can be at most a year",
+        "offerInvoiced": "Invoice made from the offer",
+        "offer.invoiced": "This offer has already been made into an invoice",
+        "offer.notOffer": "Only an offer can be made into an invoice. Save it as an offer first.",
+        "invoice.fromOffer": "An invoice made from an offer stays an invoice"
     },
     "settings": {
         "singular": "Settings",
@@ -305,7 +326,12 @@
             "description": "All invoices of the period as a CSV file (semicolons, decimal comma): number, date, due date, customer, net, VAT and total as the PDFs print them, paid and emailed. Offers are left out.",
             "from": "From",
             "to": "To",
-            "download": "Download CSV"
+            "download": "Download CSV",
+            "previousMonth": "Previous month",
+            "nextMonth": "Next month",
+            "customPeriod": "Custom period",
+            "wholeMonth": "Whole month",
+            "backwards": "The period ends before it starts: pick a To date after the From date."
         }
     },
     "users": {
@@ -329,7 +355,21 @@
     },
     "home": {
         "plural": "Home",
-        "dashboard": "Dashboard"
+        "dashboard": "Dashboard",
+        "stats": {
+            "title": "Numbers",
+            "billed": "Billed this month",
+            "lastMonth": "Last month {{amount}}",
+            "unpaid": "Not paid",
+            "overdue": "Overdue",
+            "invoices_one": "{{count}} invoice",
+            "invoices_other": "{{count}} invoices",
+            "openWorksheets": "Open worksheets",
+            "notBilled": "Not on an invoice yet",
+            "chartTitle": "Billed per month, without VAT",
+            "nothingBilled": "Nothing billed in the last 12 months",
+            "failed": "The numbers could not be loaded. Try again in a moment."
+        }
     },
     "menu": {
         "plural": "List",
@@ -370,5 +410,8 @@
             "adminEmail": "Email of its first admin",
             "adminName": "Name of its first admin"
         }
+    },
+    "list": {
+        "filter": "Show"
     }
 }
