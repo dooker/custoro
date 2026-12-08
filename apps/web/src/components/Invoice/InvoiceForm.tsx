@@ -1,4 +1,4 @@
-import { useImperativeHandle, useState } from 'react';
+import { useImperativeHandle, useRef, useState } from 'react';
 import { isForeignVatNumber } from '../../utils/foreignVatNumber';
 import type { EntityOnChangeIF, InvoiceIF, MutateIF, ProductIF } from '../../types';
 import { useNavigate } from 'react-router';
@@ -78,7 +78,7 @@ export const InvoiceForm = ({ initialInvoice, isNew, type, ref }: InvoiceFormIF)
         await queryClient.invalidateQueries({ queryKey: [RESOURCE.INVOICES] });
     };
 
-    const { mutate: doSave } = useMutation<AxiosResponse, Error, MutateIF<TypedInvoiceIF>>({
+    const { mutateAsync: saveAsync } = useMutation<AxiosResponse, Error, MutateIF<TypedInvoiceIF>>({
         mutationFn: ({ data }) => {
             const { type, ...payload } = data;
 
@@ -101,14 +101,33 @@ export const InvoiceForm = ({ initialInvoice, isNew, type, ref }: InvoiceFormIF)
         onSuccess: async (response, variables) => {
             const { lastId, success, message } = response.data;
 
+            if (!success) {
+                saveFailedRef.current = true;
+            }
+
             await notification({ success, message, invalidator, show: variables.show });
 
             if (isNew) {
                 navigate(keep(`${PATHS.INVOICE}1/${lastId}/`));
             }
         },
-        onError: (err: Error) => handleError(err.message),
+        onError: (err: Error) => {
+            saveFailedRef.current = true;
+            handleError(err.message);
+        },
     });
+
+    // The saves still on their way, and whether one was refused, so "Make invoice" copies the
+    // offer as it was last typed (Copilot review of PR 80)
+    const savingRef = useRef(new Set<Promise<unknown>>());
+    const saveFailedRef = useRef(false);
+    const doSave = (variables: MutateIF<TypedInvoiceIF>) => {
+        // The error is shown by onError; the promise only says when the save is done
+        const save = saveAsync(variables).catch(() => undefined);
+
+        savingRef.current.add(save);
+        void save.finally(() => savingRef.current.delete(save));
+    };
 
     useImperativeHandle(ref, () => ({
         submitSave() {
@@ -153,12 +172,27 @@ export const InvoiceForm = ({ initialInvoice, isNew, type, ref }: InvoiceFormIF)
         onError: (err: Error) => handleError(err.message),
     });
 
+    // What was just typed is saved first, and the offer cannot be changed until it is made into
+    // an invoice; a refused save stops it (its message is already shown)
+    const [converting, setConverting] = useState(false);
     const makeInvoice = () => {
+        saveFailedRef.current = false;
+        debouncedAutoSave.flush();
         confirmation({
             show: true,
             title: 'offerInvoice.title',
             text: 'offerInvoice.text',
-            callback: () => convertOffer(),
+            callback: async () => {
+                setConverting(true);
+                await Promise.all([...savingRef.current]);
+
+                if (saveFailedRef.current) {
+                    setConverting(false);
+                    return;
+                }
+
+                convertOffer(undefined, { onSettled: () => setConverting(false) });
+            },
             Icon: 'paid',
             showResource: false,
         });
@@ -206,6 +240,7 @@ export const InvoiceForm = ({ initialInvoice, isNew, type, ref }: InvoiceFormIF)
         <div>
             <Details
                 draft={draft}
+                readOnly={converting}
                 onChange={({ name, value }) => updateDraft({ [name]: value } as Partial<InvoiceIF>)}
                 customer={customer}
                 receiverName={receiver.name}
@@ -217,6 +252,7 @@ export const InvoiceForm = ({ initialInvoice, isNew, type, ref }: InvoiceFormIF)
                 <table className={`${styles.invoiceItems} general-table`}>
                     <Items
                         draft={initialInvoice}
+                        readOnly={converting}
                         onAdd={onItemAdd}
                         onChange={({ name, value }) =>
                             debouncedAutoSave({ update: { name, value }, type: updateString })
@@ -231,7 +267,7 @@ export const InvoiceForm = ({ initialInvoice, isNew, type, ref }: InvoiceFormIF)
             <Actions
                 markAsPaid={markAsPaid}
                 makeInvoice={makeInvoice}
-                makingInvoice={makingInvoice}
+                makingInvoice={makingInvoice || converting}
                 draft={initialInvoice}
             />
         </div>

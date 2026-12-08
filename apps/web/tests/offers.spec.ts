@@ -94,6 +94,30 @@ test('an offer is made into an invoice, and each links to the other', async ({ p
     await expect(page.getByRole('button', { name: 'Add', exact: true })).toHaveCount(0);
 });
 
+// Copilot review of PR 80: a quantity typed just before "Make invoice" was still waiting to be
+// saved, so the invoice got the old one and the save was then refused (the offer had become read-only)
+test('a quantity typed just before "Make invoice" is on the invoice', async ({ page, request }) => {
+    const offer = await makeOffer(request);
+
+    await login({ page, request });
+    await page.goto(`/invoice/1/${offer.id}/`);
+
+    const quantity = page.locator('input[name="quantity"]').first();
+
+    await expect(quantity).toHaveValue('2');
+    await quantity.fill('7');
+    await page.getByTestId('offer-make-invoice').click();
+    await page.getByRole('button', { name: 'Yes' }).click();
+
+    await expect(page.getByTestId('invoice-from-offer')).toBeVisible();
+    await expect(page.locator('input[name="quantity"]').first()).toHaveValue('7');
+    await page.getByTestId('invoice-from-offer').click();
+    // The offer says what was typed too: the save came first
+    await expect(page.getByTestId('offer-invoiced-as')).toBeVisible();
+    await expect(page.getByText('Offer page product').first()).toBeVisible();
+    await expect(page.locator('td', { hasText: /^7$/ }).first()).toBeVisible();
+});
+
 test('the invoice list shows all, only invoices or only offers, and keeps the choice', async ({
     page,
     request,

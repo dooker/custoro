@@ -81,6 +81,8 @@ interface InvoiceItemsIF {
     draft: InvoiceIF | null;
     onAdd: (EntityOnChangeIF) => void;
     onChange: (EntityOnChangeIF) => void;
+    // Shown but not changed: an offer while it is being made into an invoice
+    readOnly?: boolean;
 }
 
 interface SettingsIF {
