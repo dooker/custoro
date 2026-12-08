@@ -5,6 +5,8 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 ## Unreleased
 
+## 5.5.0 - 2026-12-08
+
 ### Added
 
 - **An accepted offer becomes an invoice with one button** (issue 59): "Make invoice" on an offer
