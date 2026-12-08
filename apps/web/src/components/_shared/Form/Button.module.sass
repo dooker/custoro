@@ -124,6 +124,30 @@ $asbestos: color.scale(variables.$asbestos, $lightness: 5%)
         @include mixins.for-tablet-landscape-up
             width: 30px
 
+// A header button on a phone (Header.tsx): a 44 px square with its icon, as big as the menu
+// toggle beside the title; its text from tablet portrait, where there is room
+.phoneIcon
+    display: none
+
+@include mixins.for-phone-only
+    .iconOnPhone.iconOnPhone
+        width: 44px
+        min-width: 0
+        min-height: 44px
+        padding: 0
+
+        > .text
+            display: none
+
+        > .phoneIcon
+            display: flex
+            position: static
+            text-shadow: none
+
+            svg
+                width: 24px
+                height: 24px
+
 .loading
     cursor: default
 

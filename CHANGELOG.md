@@ -15,6 +15,12 @@ version number, kept in each app's `package.json`. The web app shows this file o
 
 ### Changed
 
+- **On a phone the header's buttons are icons beside the title** (issue 52): Search, Add, Go
+  Back, Delete, List, Worksheets, Add to invoice and switching a company on or off are 44 px icon
+  buttons on the title's row instead of full-width rows stacked under it, so a list shows two more
+  rows. An open search field is its own row under them. Save stays big at the bottom of the
+  screen. From tablet portrait the buttons keep their text. The search button now has a name for
+  screen readers.
 - **Tailwind CSS is gone; the styles are Sass only** (issue 78). Tailwind added its reset and
   about ten utility classes, and turned ordinary words in the code ("table", "border") into
   classes too. Its reset is now a plain stylesheet and the utilities moved into the components'

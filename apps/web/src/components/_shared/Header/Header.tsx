@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, type ComponentType } from 'react';
 import { ConditionalWrapper } from '../../../utils/_helpers';
 import { useOptionalAuth } from '../../../contexts/Auth';
 import { useSafeTranslation } from '../../../hooks/useSafeTranslation';
@@ -7,6 +7,20 @@ import Button from '../Form/Button';
 import type { HeaderButtonIF, HeaderIF } from '../../../types/header';
 import styles from './Header.module.sass';
 import { pageTitle, productName } from '../../../shared/pageTitle';
+import { Back, List, Plus, Power, ToInvoice, Trash, Worksheets } from '../Icons/HeaderIcons';
+
+// On a phone the header's buttons are icons on the title's row (issue 52); a form's Save is not:
+// it stays big at the bottom of the screen (keepInView). A label without an icon keeps its text.
+const phoneIcons: Record<string, ComponentType> = {
+    'button.add': Plus,
+    'button.delete': Trash,
+    'button.goBack': Back,
+    'button.list': List,
+    'button.toInvoice': ToInvoice,
+    'worksheets.plural': Worksheets,
+    'tenants.activate': Power,
+    'tenants.deactivate': Power,
+};
 
 /**
  * The page's title and buttons. Every page renders its own, so nothing else on the screen (the
@@ -40,6 +54,7 @@ const Header = ({ title, buttons = [], search }: HeaderIF) => {
             <Button
                 additionalClassName={`large ${classname || 'primary'}`}
                 text={t(label)}
+                phoneIcon={keepInView ? undefined : phoneIcons[label]}
                 onClick={onClick}
                 // The native disabled attribute: Enter and Space on a focused button too
                 disabled={disabled || /\bdisabled\b/.test(classname ?? '')}

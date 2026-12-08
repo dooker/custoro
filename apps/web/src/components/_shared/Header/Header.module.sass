@@ -5,8 +5,10 @@
 // The menu toggle's top in the header band (Navigation.module.sass): the title lines up with it
 $toggle-top: math.div(variables.$header-height - variables.$menu-toggle-size, 2)
 
-// Mobile first: the title next to the menu button, the search and buttons on a row under it when
-// they do not fit beside it; from tablet landscape one row, with the sidebar on the left
+// Mobile first: on a phone one row, the menu button, the title and the buttons as icons on its
+// right (issue 52), an open search field on its own row under them; from tablet portrait the
+// buttons with their text on a row under the title, from tablet landscape one row, with the
+// sidebar on the left
 .header
     display: flex
     justify-content: space-between
@@ -39,6 +41,16 @@ $toggle-top: math.div(variables.$header-height - variables.$menu-toggle-size, 2)
         white-space: nowrap
         min-width: 0
 
+    @include mixins.for-phone-only
+        flex-wrap: nowrap
+
+        h1
+            flex: 1 1 0
+
+        // Room under the row for the open search field (Search.module.sass)
+        &:has(input[type="search"])
+            padding-bottom: variables.$grid-gutter * 2 + 50px
+
     @include mixins.for-tablet-portrait-up
         position: sticky
 
@@ -53,17 +65,18 @@ $toggle-top: math.div(variables.$header-height - variables.$menu-toggle-size, 2)
 
 .actions
     display: flex
-    flex-wrap: wrap
     justify-content: flex-end
-    gap: variables.$grid-gutter
-    // Phone: under the title, each button the whole width, one on top of the other; from tablet
-    // portrait a row on the right, beside the title from tablet landscape
-    flex: 1 1 100%
-    flex-direction: column
+    // Phone: the icons on the title's row, as wide as they are, 8px apart; from tablet portrait a
+    // row on the right under the title, beside it from tablet landscape
+    flex: 0 0 auto
+    flex-wrap: nowrap
+    gap: 8px
     min-width: 0
 
     @include mixins.for-tablet-portrait-up
-        flex-direction: row
+        flex: 1 1 100%
+        flex-wrap: wrap
+        gap: variables.$grid-gutter
         align-items: center
 
     @include mixins.for-tablet-landscape-up
@@ -72,10 +85,12 @@ $toggle-top: math.div(variables.$header-height - variables.$menu-toggle-size, 2)
 .wrapper
     position: relative
 
-    // A button with choices under it (Add to invoice) is the whole width too, as the others are
+    // A button with choices under it (Add to invoice): on a phone the choices open under the icon,
+    // against the screen's right edge, as wide as they need
     @include mixins.for-phone-only
-        > button
-            width: 100%
+        > div
+            left: auto
+            width: min(280px, calc(100vw - #{variables.$grid-gutter * 2}))
 
 // A form's Save: on a phone, where the header scrolls away, it stays at the bottom of the screen
 // while the form scrolls, big enough for a thumb; from tablet portrait it is in the header, which
