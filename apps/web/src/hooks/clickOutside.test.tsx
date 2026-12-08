@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { useOutsideAlerter } from './clickOutside';
@@ -63,5 +63,37 @@ describe('useOutsideAlerter', () => {
         fireEvent.pointerUp(page, { clientX: 20, clientY: 200 });
 
         expect(onOutside).not.toHaveBeenCalled();
+    });
+
+    // Review of 5.4.0: a callback made anew in each render restarted the listeners, and a render
+    // between down and up (a PDF that finished loading) forgot where the tap began
+    it('calls back when the component renders between down and up', () => {
+        const onOutside = vi.fn();
+        const Rendering = () => {
+            const ref = useRef<HTMLDivElement>(null);
+            const [renders, setRenders] = useState(0);
+
+            useOutsideAlerter({ ref, callback: () => onOutside(renders) });
+
+            return (
+                <>
+                    <div ref={ref}>
+                        <button type="button" onClick={() => setRenders(renders + 1)}>
+                            Render
+                        </button>
+                    </div>
+                    <p>Page</p>
+                </>
+            );
+        };
+
+        render(<Rendering />);
+        const page = screen.getByText('Page');
+
+        fireEvent.pointerDown(page, { clientX: 20, clientY: 300 });
+        fireEvent.click(screen.getByText('Render'));
+        fireEvent.pointerUp(page, { clientX: 20, clientY: 300 });
+
+        expect(onOutside).toHaveBeenCalledWith(1);
     });
 });

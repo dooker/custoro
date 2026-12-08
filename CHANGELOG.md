@@ -39,6 +39,15 @@ version number, kept in each app's `package.json`. The web app shows this file o
 - The calendar of the invoice date shows the chosen day filled in turquoise again, and its month
   and day names in Estonian when the app is in Estonian.
 
+### Fixed
+
+- On an iPhone and in Safari, every second pick in the settings' section list (below 900 px) was
+  lost: the list closed before the tap reached the section. Found in a review of 5.4.0 (issue 51).
+- The phone menu no longer closes by itself when the list under it moves to another page because
+  the turned screen fits fewer rows.
+- A tap outside the open date calendar or PDF menu no longer goes unnoticed when the page redraws
+  during the tap (a PDF finishing loading).
+
 ## 5.4.5 - 2026-12-05
 
 ### Changed

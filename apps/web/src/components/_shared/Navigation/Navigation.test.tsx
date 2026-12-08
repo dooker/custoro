@@ -44,6 +44,15 @@ const ListHistory = () => {
             >
                 Fit
             </button>
+            <button
+                type="button"
+                onClick={() => navigate('/customers/3/?size=8', { replace: true })}
+            >
+                Fit fewer
+            </button>
+            <button type="button" onClick={() => navigate('/products/1/', { replace: true })}>
+                Replace with another list
+            </button>
         </>
     );
 };
@@ -197,6 +206,40 @@ describe('Navigation on a phone', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Fit' }));
 
         expect(closeMenu()).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    // Review of 5.4.0: a turned phone fits fewer rows, and the list moves to the page that keeps
+    // its first row on screen
+    it('stays open when the list under it moves to the page that fits', () => {
+        asPhone();
+        renderScreen(
+            <>
+                <Navigation />
+                <ListHistory />
+            </>,
+            { path: '/customers/2/', route: '*' }
+        );
+        fireEvent.click(openMenu());
+
+        fireEvent.click(screen.getByRole('button', { name: 'Fit fewer' }));
+
+        expect(closeMenu()).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('closes when another list replaces the page under it', () => {
+        asPhone();
+        renderScreen(
+            <>
+                <Navigation />
+                <ListHistory />
+            </>,
+            { path: '/customers/2/', route: '*' }
+        );
+        fireEvent.click(openMenu());
+
+        fireEvent.click(screen.getByRole('button', { name: 'Replace with another list' }));
+
+        expect(openMenu()).toHaveAttribute('aria-expanded', 'false');
     });
 
     // Review of PR 50: a page that loaded after the menu opened (a Loader first) was reachable

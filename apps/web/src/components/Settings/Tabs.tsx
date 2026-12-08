@@ -70,9 +70,14 @@ export const Tabs = ({ doSave, activeTab, setActiveTab }: TabsIF) => {
     useOutsideAlerter({ ref: pickerRef, callback: close });
     useEscape(open, closeToCurrent);
 
-    // Tab past the last section closes it: it would float over the field that gets the focus
+    // Tab past the last section closes it: it would float over the field that gets the focus. A
+    // blur to nowhere does not: Safari takes the focus off the section button when a section is
+    // pressed (it focuses no button on a click), and closing then dropped the list before the
+    // click, so every second pick was lost; a tap outside is useOutsideAlerter's
     const closeOnFocusOut = (event: FocusEvent<HTMLDivElement>) => {
-        if (!pickerRef.current?.contains(event.relatedTarget as Node | null)) {
+        const next = event.relatedTarget as Node | null;
+
+        if (next && !pickerRef.current?.contains(next)) {
             close();
         }
     };

@@ -56,6 +56,26 @@ describe('Settings sections on a phone', () => {
         field.remove();
     });
 
+    // Review of 5.4.0: Safari focuses no button on a click and takes the focus off the one that
+    // has it when another is pressed, so the list closed before the click and the pick was lost
+    it('takes a section pressed in Safari, which blurs the section button to nowhere', () => {
+        const setActiveTab = vi.fn();
+
+        asPhone();
+        renderScreen(<Tabs doSave={vi.fn()} activeTab="general" setActiveTab={setActiveTab} />, {
+            path: '/settings/general/',
+            route: '*',
+        });
+        fireEvent.click(current());
+        fireEvent.click(screen.getAllByRole('listitem')[1].querySelector('button') as Element);
+        fireEvent.click(current());
+
+        fireEvent.blur(current(), { relatedTarget: null });
+        fireEvent.click(screen.getAllByRole('listitem')[2].querySelector('button') as Element);
+
+        expect(setActiveTab).toHaveBeenLastCalledWith('invoice');
+    });
+
     it('stays open while the focus moves inside it', () => {
         phone();
         fireEvent.click(current());
