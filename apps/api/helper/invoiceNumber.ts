@@ -135,5 +135,6 @@ export const insertInvoiceWithNextNumber = async (
 
     await addInvoiceLines(connection, tenantId, insert.insertId, lines);
 
-    return { id: insert.insertId, number: Number(number) };
+    // As text: an 18-digit number is past what a JavaScript number holds exactly
+    return { id: insert.insertId, number: String(number) };
 };

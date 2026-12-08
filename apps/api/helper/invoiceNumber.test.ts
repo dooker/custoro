@@ -48,7 +48,7 @@ describe("createInvoiceWithNextNumber", () => {
             lines: [line(11), line(12, 4), line(null, 5)]
         });
 
-        expect(result).toEqual({ ok: true, value: { id: 7, number: 42 } });
+        expect(result).toEqual({ ok: true, value: { id: 7, number: "42" } });
 
         const [counter] = fake.statements(/FOR UPDATE/);
         const [invoice] = fake.statements(/INSERT INTO invoices/);
@@ -98,7 +98,7 @@ describe("createInvoiceWithNextNumber", () => {
             vat: "24"
         });
 
-        expect(result).toEqual({ ok: true, value: { id: 7, number: 42 } });
+        expect(result).toEqual({ ok: true, value: { id: 7, number: "42" } });
         expect(fake.statements(/INSERT INTO invoice_items/)).toHaveLength(0);
         expect(fake.statements(/UPDATE worksheets/)).toHaveLength(0);
         expect(fake.statements(/INSERT INTO invoices/)[0].params).toEqual([1, "42", null, "24"]);
@@ -163,7 +163,7 @@ describe("createInvoiceWithNextNumber", () => {
             vat: 24
         });
 
-        expect(result).toEqual({ ok: true, value: { id: 7, number: 42 } });
+        expect(result).toEqual({ ok: true, value: { id: 7, number: "42" } });
         expect(fake.statements(/INSERT INTO invoices/)[0].params).toEqual([1, "42", 5, 24]);
         // and the counter is corrected with it
         expect(fake.statements(/UPDATE config/)[0].params).toEqual(["42", 1]);
@@ -499,7 +499,7 @@ describe("numbering per company", () => {
             vat: 24
         });
 
-        expect(result).toEqual({ ok: true, value: { id: 7, number: 6 } });
+        expect(result).toEqual({ ok: true, value: { id: 7, number: "6" } });
         const [counter] = fake.statements(/FOR UPDATE/);
         const [highest] = fake.statements(/MAX\(number_sort\)/);
         const [invoice] = fake.statements(/INSERT INTO invoices/);

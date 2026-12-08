@@ -24,11 +24,13 @@ const offerRow = (parts: object = {}) => ({
     ...parts
 });
 
-const respond = (offer: object | undefined) =>
+const respond = (offer: object | undefined, lastInvoiceId = "41") =>
     fake.respondWith((sql) => {
         if (/SELECT invoice_type/.test(sql)) return offer ? [offer] : [];
         if (/name = 'vat'/.test(sql)) return [{ value: 24 }];
-        if (/name = 'lastInvoiceId'/.test(sql) && /SELECT/.test(sql)) return [{ value: "41" }];
+        if (/name = 'lastInvoiceId'/.test(sql) && /SELECT/.test(sql)) {
+            return [{ value: lastInvoiceId }];
+        }
         if (/MAX\(number_sort\)/.test(sql)) return [{ highest: "40" }];
         if (/FROM invoice_items/.test(sql)) {
             return [
@@ -79,6 +81,16 @@ describe("POST /invoice/from-offer/:id", () => {
             "7"
         ]);
         expect(fake.connection.commit).toHaveBeenCalled();
+    });
+
+    it("answers an 18-digit number exactly as it was given", async () => {
+        respond(offerRow(), "9007199254740992");
+
+        expect(await postInvoiceFromOffer(request())).toMatchObject({
+            success: true,
+            number: "9007199254740993"
+        });
+        expect(fake.statements(/INSERT INTO invoices/)[0].params).toContain("9007199254740993");
     });
 
     it("moves the worksheets of an open offer to the invoice", async () => {

@@ -139,5 +139,5 @@ export const postInvoiceFromOffer = async (request: Request) => {
         return { success: false, message: made.message };
     }
 
-    return { success: true, lastId: made.value.id, number: String(made.value.number) };
+    return { success: true, lastId: made.value.id, number: made.value.number };
 };
