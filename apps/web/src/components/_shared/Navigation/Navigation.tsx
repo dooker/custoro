@@ -35,9 +35,10 @@ export const menuItems = [
     { selector: RESOURCE.SETTINGS, link: `${PATHS.SETTINGS}`, Icon: Settings, level: 'admin' },
 ];
 
-// The same list on another page: /products/3/ and /products/5/, not /products/5/ and /products/
+// The same list on another page: /products/3/ and /products/5/, not /products/5/ and /products/;
+// a customer's worksheets too: /worksheets/1/7/2/ and /worksheets/1/7/3/, not those of customer 8
 const sameList = (from: string, to: string) => {
-    const list = (path: string) => /^(\/[^/]+\/)\d+\/$/.exec(path)?.[1];
+    const list = (path: string) => /^(\/[^/]+\/(?:\d+\/\d+\/)?)\d+\/$/.exec(path)?.[1];
 
     return !!list(from) && list(from) === list(to);
 };

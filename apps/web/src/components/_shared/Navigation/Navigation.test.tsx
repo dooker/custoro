@@ -53,6 +53,18 @@ const ListHistory = () => {
             <button type="button" onClick={() => navigate('/products/1/', { replace: true })}>
                 Replace with another list
             </button>
+            <button
+                type="button"
+                onClick={() => navigate('/worksheets/1/7/3/?size=8', { replace: true })}
+            >
+                Fit fewer worksheets
+            </button>
+            <button
+                type="button"
+                onClick={() => navigate('/worksheets/1/8/2/?size=8', { replace: true })}
+            >
+                Replace with another customer's worksheets
+            </button>
         </>
     );
 };
@@ -224,6 +236,41 @@ describe('Navigation on a phone', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Fit fewer' }));
 
         expect(closeMenu()).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    // Copilot review of PR 80: a customer's worksheets (/worksheets/1/7/2/) are paged as well
+    it("stays open when a customer's worksheets move to the page that fits", () => {
+        asPhone();
+        renderScreen(
+            <>
+                <Navigation />
+                <ListHistory />
+            </>,
+            { path: '/worksheets/1/7/2/', route: '*' }
+        );
+        fireEvent.click(openMenu());
+
+        fireEvent.click(screen.getByRole('button', { name: 'Fit fewer worksheets' }));
+
+        expect(closeMenu()).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it("closes when another customer's worksheets replace the page under it", () => {
+        asPhone();
+        renderScreen(
+            <>
+                <Navigation />
+                <ListHistory />
+            </>,
+            { path: '/worksheets/1/7/2/', route: '*' }
+        );
+        fireEvent.click(openMenu());
+
+        fireEvent.click(
+            screen.getByRole('button', { name: "Replace with another customer's worksheets" })
+        );
+
+        expect(openMenu()).toHaveAttribute('aria-expanded', 'false');
     });
 
     it('closes when another list replaces the page under it', () => {
